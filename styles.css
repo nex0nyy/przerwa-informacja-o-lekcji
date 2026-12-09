@@ -176,8 +176,11 @@ h1 { margin-bottom: 0; font: 700 30px/1.2 var(--font-display); letter-spacing: 0
 
 html[data-theme] { color-scheme: dark; }
 body { position: relative; min-height: 100vh; }
-.app-shell { position: relative; z-index: 1; }
-.particle-field { position: fixed; z-index: 0; inset: 0; overflow: hidden; color: var(--particle-color, #d7f45b); pointer-events: none; contain: strict; }
+.app-shell { position: relative; z-index: 2; }
+body::before { position: fixed; z-index: 0; inset: 0; content: ''; pointer-events: none; }
+body.has-custom-background::before { background-image: linear-gradient(rgb(12 14 20 / 43%), rgb(12 14 20 / 55%)), var(--user-background-image); background-position: center; background-repeat: no-repeat; background-size: cover; }
+html[data-theme="liquid"] body.has-custom-background::before, html[data-theme="pastel"] body.has-custom-background::before { background-image: linear-gradient(rgb(240 239 248 / 43%), rgb(240 239 248 / 54%)), var(--user-background-image); }
+.particle-field { position: fixed; z-index: 1; inset: 0; overflow: hidden; color: var(--particle-color, #d7f45b); pointer-events: none; contain: strict; }
 .particle-field span { position: absolute; top: var(--y); left: var(--x); width: var(--size); height: var(--size); border-radius: 50%; background: currentColor; opacity: .16; box-shadow: 0 0 12px currentColor; will-change: transform; animation: particle-drift var(--duration) ease-in-out var(--delay) infinite alternate; }
 .theme-label { margin-top: 21px; }
 .theme-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 20px; }
@@ -186,9 +189,20 @@ body { position: relative; min-height: 100vh; }
 .theme-option[aria-pressed="true"] { border-color: var(--lime); background: #2b3020; color: var(--ink); }
 .theme-swatch { width: 25px; height: 25px; flex: 0 0 auto; border: 1px solid rgb(128 128 128 / 24%); border-radius: 8px; }
 .swatch-dark { background: linear-gradient(135deg, #101114 50%, #d7f45b 50%); }
-.swatch-lavender { background: linear-gradient(135deg, #f3edff 50%, #ffc985 50%); }
+.swatch-liquid { background: linear-gradient(135deg, #f1effb 44%, #dacdff 45% 58%, #b8f4e3 100%); }
 .swatch-aurora { background: linear-gradient(135deg, #10101b 50%, #ff4d9d 50%); }
 .swatch-pastel { background: linear-gradient(135deg, #dbe8ff 33%, #f5dfff 66%, #c7f5e6 66%); }
+.swatch-custom { background: var(--user-accent, #d7f45b); }
+.custom-color-label, .background-label { margin-top: 16px; }
+.theme-color-picker { display: block; width: 100%; height: 44px; padding: 4px; border: 1px solid #343842; border-radius: 12px; background: #202229; cursor: pointer; }
+.theme-color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+.theme-color-picker::-webkit-color-swatch { border: 0; border-radius: 8px; }
+.theme-color-picker::-moz-color-swatch { border: 0; border-radius: 8px; }
+.background-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.background-upload-button, .background-remove-button { display: flex; min-height: 42px; align-items: center; justify-content: center; padding: 8px 11px; border: 1px solid #343842; border-radius: 10px; background: #202229; color: #b6bac3; font-size: 12px; font-weight: 600; cursor: pointer; }
+.background-remove-button { color: #e7a4a4; }
+.background-file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; clip-path: inset(50%); }
+.background-help { margin: 7px 0 18px; color: #898e9a; font-size: 11px; line-height: 1.45; }
 .app-shell, .timer-panel, .lesson-card, .day-tab, .icon-button, .editor-dialog, .notification-dialog { transition: background-color 240ms ease, color 240ms ease, border-color 240ms ease; }
 
 @keyframes particle-drift {
@@ -197,67 +211,66 @@ body { position: relative; min-height: 100vh; }
   100% { transform: translate3d(-8px, -22px, 0); }
 }
 
-html[data-theme="lavender"] {
+html[data-theme="liquid"] {
   color-scheme: light;
-  --paper: #f4efff;
-  --surface: #fffdfd;
-  --ink: #252044;
-  --muted: #77718d;
-  --line: #e5def2;
-  --lime: #ffd08f;
-  --lime-dark: #d29d56;
-  --blue: #c9d9ff;
-  --particle-color: #9c83d6;
+  --paper: #f1effb;
+  --surface: rgb(255 255 255 / 54%);
+  --ink: #17172a;
+  --muted: #74748f;
+  --line: rgb(255 255 255 / 72%);
+  --lime: #c9b8ff;
+  --lime-dark: #9980e8;
+  --blue: #a9d8ff;
+  --particle-color: #8c82dc;
 }
-html[data-theme="lavender"] body { background: linear-gradient(145deg, #f1ebff, #fbf8ff 55%, #f4f3ff); color: var(--ink); }
-html[data-theme="lavender"] .topbar, html[data-theme="lavender"] .app-footer { border-color: #e5def2; }
-html[data-theme="lavender"] .brand, html[data-theme="lavender"] h1, html[data-theme="lavender"] .section-heading h2 { color: #252044; }
-html[data-theme="lavender"] .connection, html[data-theme="lavender"] .today-date, html[data-theme="lavender"] .lesson-time { color: #77718d; }
-html[data-theme="lavender"] .icon-button, html[data-theme="lavender"] .day-tab { background: #fffdfd; color: #77718d; }
-html[data-theme="lavender"] .icon-button { border-color: #e5def2; }
-html[data-theme="lavender"] .day-tab[aria-pressed="true"] { background: #252044; color: #fff; }
-html[data-theme="lavender"] .day-tab:hover { background: #ece5fa; color: #252044; }
-html[data-theme="lavender"] .timer-panel { background: #ffd69e; color: #252044; }
-html[data-theme="lavender"] .live-label, html[data-theme="lavender"] .timer-copy h2, html[data-theme="lavender"] .completion-summary > span { color: #252044; }
-html[data-theme="lavender"] .live-pulse { background: #252044; }
-html[data-theme="lavender"] .lesson-counter, html[data-theme="lavender"] .timer-caption, html[data-theme="lavender"] .timer-meta, html[data-theme="lavender"] .timer-footer { color: #5e526e; }
-html[data-theme="lavender"] .countdown { background: #fffdfd; color: #252044; }
-html[data-theme="lavender"] .progress-track { background: rgb(37 32 68 / 16%); }
-html[data-theme="lavender"] .progress-track span, html[data-theme="lavender"] .completion-segments span.is-complete { background: #252044; }
-html[data-theme="lavender"] .completion-segments span { background: rgb(37 32 68 / 16%); }
-html[data-theme="lavender"] .lesson-card { border-left: 0; }
-html[data-theme="lavender"] .lesson-accent-0 .lesson-card { background: #c9d9ff; }
-html[data-theme="lavender"] .lesson-accent-1 .lesson-card { background: #ffc9c4; }
-html[data-theme="lavender"] .lesson-accent-2 .lesson-card { background: #c9d9ff; }
-html[data-theme="lavender"] .lesson-accent-3 .lesson-card { background: #dec8ff; }
-html[data-theme="lavender"] .lesson-accent-4 .lesson-card { background: #bceedd; }
-html[data-theme="lavender"] .lesson-name { color: #252044; }
-html[data-theme="lavender"] .lesson-room { color: #655d7d; }
-html[data-theme="lavender"] .lesson-row.is-current .lesson-card { background: #fffdfd; }
-html[data-theme="lavender"] .lesson-row.is-cancelled .lesson-room { color: #a64c55; }
-html[data-theme="lavender"] .more-lessons-button { border-color: #d3c9e6; color: #77718d; }
-html[data-theme="lavender"] .more-lessons-button:hover, html[data-theme="lavender"] .empty-state { background: #fffdfd; }
-html[data-theme="lavender"] .empty-state { border-color: #ddd4eb; }
-html[data-theme="lavender"] .text-button { background: #fffdfd; color: #564978; }
-html[data-theme="lavender"] .text-button:hover { background: #ece5fa; }
-html[data-theme="lavender"] .editor-dialog, html[data-theme="lavender"] .notification-dialog { border-color: #e2d9ef; background: #fffdfd; color: #252044; }
-html[data-theme="lavender"] .dialog-header, html[data-theme="lavender"] .dialog-footer { border-color: #e5def2; }
-html[data-theme="lavender"] .dialog-header h2, html[data-theme="lavender"] .notification-dialog-content h2 { color: #252044; }
-html[data-theme="lavender"] .dialog-header .eyebrow, html[data-theme="lavender"] .field-label, html[data-theme="lavender"] .editor-list-heading { color: #77718d; }
-html[data-theme="lavender"] .language-option, html[data-theme="lavender"] .day-select, html[data-theme="lavender"] .editor-row input { border-color: #e5def2; background: #fff; color: #252044; }
-html[data-theme="lavender"] .language-option[aria-pressed="true"] { border-color: #b89be6; background: #f2eaff; color: #4f3b78; }
-html[data-theme="lavender"] .save-button, html[data-theme="lavender"] .notification-enable-button { background: #252044; color: #fff; }
-html[data-theme="lavender"] .save-button:hover, html[data-theme="lavender"] .notification-enable-button:hover { background: #403568; }
-html[data-theme="lavender"] .notification-symbol { background: #f0e8ff; color: #6a4e9e; }
-html[data-theme="lavender"] .notification-dialog-content > p { color: #77718d; }
-html[data-theme="lavender"] .notification-dialog-content .notification-platform-note { border-color: #e5def2; background: #f8f5ff; color: #51496a; }
-html[data-theme="lavender"] .notification-dialog-content .notification-limit-note { color: #89839a; }
-html[data-theme="lavender"] .notification-later-button { color: #77718d; }
-html[data-theme="lavender"] .dynamic-island { background: #252044; color: white; }
-html[data-theme="lavender"] .island-icon { background: #403568; }
-html[data-theme="lavender"] .island-copy > span { color: #ded7ec; }
-html[data-theme="lavender"] .theme-option { border-color: #e5def2; background: #fff; color: #51496a; }
-html[data-theme="lavender"] .theme-option[aria-pressed="true"] { border-color: #8e73c4; background: #f2eaff; }
+html[data-theme="liquid"] body { background: radial-gradient(ellipse at 12% 12%, #d9d2ff 0, transparent 38%), radial-gradient(ellipse at 88% 82%, #b9f1e4 0, transparent 39%), linear-gradient(145deg, #f1effb, #faf9ff 55%, #eef9f8); color: var(--ink); }
+html[data-theme="liquid"] .topbar, html[data-theme="liquid"] .app-footer { border-color: rgb(255 255 255 / 75%); }
+html[data-theme="liquid"] .brand, html[data-theme="liquid"] h1, html[data-theme="liquid"] .section-heading h2 { color: #17172a; }
+html[data-theme="liquid"] .connection, html[data-theme="liquid"] .today-date, html[data-theme="liquid"] .lesson-time { color: #74748f; }
+html[data-theme="liquid"] .icon-button, html[data-theme="liquid"] .day-tab { border: 1px solid rgb(255 255 255 / 82%); background: rgb(255 255 255 / 53%); color: #74748f; backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); }
+html[data-theme="liquid"] .day-tab[aria-pressed="true"] { background: linear-gradient(145deg, #8872ee, #a59aff); color: #fff; }
+html[data-theme="liquid"] .day-tab:hover { background: rgb(255 255 255 / 85%); color: #252044; }
+html[data-theme="liquid"] .timer-panel { border: 1px solid rgb(255 255 255 / 88%); background: linear-gradient(125deg, rgb(255 255 255 / 76%), rgb(240 233 255 / 70%) 48%, rgb(216 255 241 / 75%)); color: #20203a; box-shadow: 0 16px 38px rgb(75 70 130 / 12%), inset 0 1px 0 rgb(255 255 255 / 94%); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); }
+html[data-theme="liquid"] .live-label, html[data-theme="liquid"] .timer-copy h2, html[data-theme="liquid"] .completion-summary > span { color: #20203a; }
+html[data-theme="liquid"] .live-pulse { background: #52438e; }
+html[data-theme="liquid"] .lesson-counter, html[data-theme="liquid"] .timer-caption, html[data-theme="liquid"] .timer-meta, html[data-theme="liquid"] .timer-footer { color: #655d86; }
+html[data-theme="liquid"] .countdown { border: 1px solid rgb(255 255 255 / 96%); background: rgb(255 255 255 / 82%); color: #51447d; box-shadow: 0 8px 24px rgb(70 61 120 / 12%), inset 0 1px 0 white; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+html[data-theme="liquid"] .progress-track { background: rgb(68 59 112 / 14%); }
+html[data-theme="liquid"] .progress-track span, html[data-theme="liquid"] .completion-segments span.is-complete { background: #6853bb; }
+html[data-theme="liquid"] .completion-segments span { background: rgb(68 59 112 / 14%); }
+html[data-theme="liquid"] .lesson-card { border: 1px solid rgb(255 255 255 / 92%); border-left: 1px solid rgb(255 255 255 / 92%); background: rgb(255 255 255 / 57%); box-shadow: 0 9px 28px rgb(67 75 125 / 9%), inset 0 1px 0 rgb(255 255 255 / 92%); backdrop-filter: blur(20px) saturate(145%); -webkit-backdrop-filter: blur(20px) saturate(145%); }
+html[data-theme="liquid"] .lesson-accent-0 .lesson-card { background-color: rgb(219 229 255 / 68%); }
+html[data-theme="liquid"] .lesson-accent-1 .lesson-card { background-color: rgb(255 224 224 / 68%); }
+html[data-theme="liquid"] .lesson-accent-2 .lesson-card { background-color: rgb(224 232 255 / 68%); }
+html[data-theme="liquid"] .lesson-accent-3 .lesson-card { background-color: rgb(238 224 255 / 68%); }
+html[data-theme="liquid"] .lesson-accent-4 .lesson-card { background-color: rgb(211 248 234 / 68%); }
+html[data-theme="liquid"] .lesson-name { color: #24233e; }
+html[data-theme="liquid"] .lesson-room { color: #716b8a; }
+html[data-theme="liquid"] .lesson-row.is-current .lesson-card { background: rgb(255 255 255 / 84%); }
+html[data-theme="liquid"] .lesson-row.is-cancelled .lesson-room { color: #a64c55; }
+html[data-theme="liquid"] .more-lessons-button { border-color: rgb(255 255 255 / 86%); background: rgb(255 255 255 / 36%); color: #77718d; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+html[data-theme="liquid"] .more-lessons-button:hover, html[data-theme="liquid"] .empty-state { background: rgb(255 255 255 / 62%); }
+html[data-theme="liquid"] .empty-state { border-color: rgb(255 255 255 / 86%); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+html[data-theme="liquid"] .text-button { border: 1px solid rgb(255 255 255 / 90%); background: rgb(255 255 255 / 56%); color: #554b82; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+html[data-theme="liquid"] .text-button:hover { background: rgb(255 255 255 / 82%); }
+html[data-theme="liquid"] .editor-dialog, html[data-theme="liquid"] .notification-dialog { border-color: rgb(255 255 255 / 88%); background: rgb(250 248 255 / 88%); color: #252044; box-shadow: 0 24px 80px rgb(78 67 130 / 20%); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+html[data-theme="liquid"] .dialog-header, html[data-theme="liquid"] .dialog-footer { border-color: rgb(215 208 235 / 80%); }
+html[data-theme="liquid"] .dialog-header h2, html[data-theme="liquid"] .notification-dialog-content h2 { color: #252044; }
+html[data-theme="liquid"] .dialog-header .eyebrow, html[data-theme="liquid"] .field-label, html[data-theme="liquid"] .editor-list-heading { color: #77718d; }
+html[data-theme="liquid"] .language-option, html[data-theme="liquid"] .day-select, html[data-theme="liquid"] .editor-row input { border-color: rgb(255 255 255 / 90%); background: rgb(255 255 255 / 74%); color: #252044; }
+html[data-theme="liquid"] .language-option[aria-pressed="true"] { border-color: #b89be6; background: rgb(234 222 255 / 86%); color: #4f3b78; }
+html[data-theme="liquid"] .save-button, html[data-theme="liquid"] .notification-enable-button { background: #51447d; color: #fff; }
+html[data-theme="liquid"] .save-button:hover, html[data-theme="liquid"] .notification-enable-button:hover { background: #403568; }
+html[data-theme="liquid"] .notification-symbol { background: rgb(231 221 255 / 85%); color: #6a4e9e; }
+html[data-theme="liquid"] .notification-dialog-content > p { color: #77718d; }
+html[data-theme="liquid"] .notification-dialog-content .notification-platform-note { border-color: rgb(255 255 255 / 90%); background: rgb(255 255 255 / 64%); color: #51496a; }
+html[data-theme="liquid"] .notification-dialog-content .notification-limit-note { color: #89839a; }
+html[data-theme="liquid"] .notification-later-button { color: #77718d; }
+html[data-theme="liquid"] .dynamic-island { border-color: rgb(255 255 255 / 50%); background: rgb(38 32 65 / 90%); color: white; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+html[data-theme="liquid"] .island-icon { background: rgb(255 255 255 / 18%); }
+html[data-theme="liquid"] .island-copy > span { color: #ded7ec; }
+html[data-theme="liquid"] .theme-option { border-color: rgb(255 255 255 / 90%); background: rgb(255 255 255 / 62%); color: #51496a; }
+html[data-theme="liquid"] .theme-option[aria-pressed="true"] { border-color: #8e73c4; background: rgb(242 234 255 / 86%); }
 
 html[data-theme="aurora"] {
   color-scheme: dark;
@@ -362,6 +375,39 @@ html[data-theme="pastel"] .theme-option[aria-pressed="true"] { border-color: #82
 @media (prefers-reduced-motion: reduce) {
   .particle-field { display: none; }
 }
+
+html[data-theme="custom"] {
+  --lime: var(--user-accent, #d7f45b);
+  --particle-color: var(--user-accent, #d7f45b);
+}
+html[data-theme="custom"] body {
+  background-color: #11131a;
+  background-image: linear-gradient(145deg, #171923, #101114 68%);
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+html[data-theme="custom"] .timer-panel { background: var(--user-accent); color: var(--user-accent-ink, #181721); }
+html[data-theme="custom"] .live-label,
+html[data-theme="custom"] .timer-copy h2,
+html[data-theme="custom"] .completion-summary > span { color: var(--user-accent-ink, #181721); }
+html[data-theme="custom"] .live-pulse { background: var(--user-accent-ink, #181721); }
+html[data-theme="custom"] .lesson-counter,
+html[data-theme="custom"] .timer-caption,
+html[data-theme="custom"] .timer-meta,
+html[data-theme="custom"] .timer-footer { color: color-mix(in srgb, var(--user-accent-ink, #181721) 76%, transparent); }
+html[data-theme="custom"] .countdown { color: var(--user-accent); }
+html[data-theme="custom"] .progress-track span,
+html[data-theme="custom"] .completion-segments span.is-complete { background: var(--user-accent-ink, #181721); }
+html[data-theme="custom"] .theme-option[aria-pressed="true"] { border-color: var(--user-accent); background: color-mix(in srgb, var(--user-accent) 20%, #202229); }
+html[data-theme="custom"] .save-button,
+html[data-theme="custom"] .notification-enable-button { background: var(--user-accent); color: var(--user-accent-ink, #181721); }
+html[data-theme="custom"] .theme-color-picker { border-color: var(--user-accent); }
+
+html[data-theme="liquid"] .theme-color-picker,
+html[data-theme="liquid"] .background-upload-button,
+html[data-theme="liquid"] .background-remove-button { border-color: rgb(255 255 255 / 88%); background: rgb(255 255 255 / 65%); color: #51496a; }
+html[data-theme="liquid"] .background-help { color: #77718d; }
 
 :root {
   color-scheme: dark;

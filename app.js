@@ -97,6 +97,7 @@ function loadLanguage() {
 function loadTheme() {
   try {
     const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'lavender') return 'liquid';
     return ['dark', 'liquid', 'aurora', 'pastel', 'custom'].includes(savedTheme) ? savedTheme : 'dark';
   } catch {
     return 'dark';
@@ -154,8 +155,8 @@ function makeDefaultSchedule() {
       ['13:55', '14:40', 'Biologia', '217 · Chemerys Svitlana'],
     ],
     [
-      ['08:15', '09:00', 'Informatyka gier', 'in2 · Prusisz Marcin'],
-      ['09:10', '09:55', 'Informatyka gier', 'in2 · Prusisz Marcin'],
+      ['08:15', '09:00', 'Informatyka | grI', 'in2 · Prusisz Marcin'],
+      ['09:10', '09:55', 'Informatyka | grI', 'in2 · Prusisz Marcin'],
       ['10:05', '10:50', 'Chemia', '212 · Matusiak Eliza'],
       ['11:05', '11:50', 'Edukacja dla bezpieczeństwa', '202 · Błoch Marta'],
       ['12:00', '12:45', 'Matematyka', '205 · Jakubowska Joanna'],
@@ -326,6 +327,8 @@ function applyCustomColor() {
   document.documentElement.style.setProperty('--user-accent-rgb', `${red}, ${green}, ${blue}`);
   document.documentElement.style.setProperty('--user-accent-ink', luminance > 0.58 ? '#181721' : '#fff');
   document.documentElement.style.setProperty('--user-background-image', customBackgroundUrl ? `url("${customBackgroundUrl}")` : 'none');
+  document.body.classList.toggle('has-custom-background', Boolean(customBackgroundUrl));
+  elements.removeBackgroundButton.hidden = !customBackgroundUrl;
 }
 
 function openBackgroundDatabase() {
@@ -370,6 +373,18 @@ async function deleteBackground() {
   });
 }
 
+async function clearCustomBackground() {
+  try {
+    await deleteBackground();
+    if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
+    customBackgroundUrl = '';
+    applyCustomColor();
+    showToast(t('backgroundRemoved'));
+  } catch {
+    showToast(t('backgroundStorageError'));
+  }
+}
+
 async function restoreBackground() {
   try {
     const blob = await readBackground();
@@ -379,6 +394,42 @@ async function restoreBackground() {
   } catch {
     customBackgroundUrl = '';
   }
+}
+
+function gifFrameCount(bytes) {
+  if (bytes.length < 13) return 0;
+  const globalTableFlag = (bytes[10] & 0x80) !== 0;
+  const globalTableSize = globalTableFlag ? 3 * (2 ** ((bytes[10] & 0x07) + 1)) : 0;
+  let offset = 13 + globalTableSize;
+  let frames = 0;
+
+  while (offset < bytes.length) {
+    const blockType = bytes[offset];
+    if (blockType === 0x3b) break;
+    if (blockType === 0x21) {
+      offset += 2;
+      while (offset < bytes.length) {
+        const blockSize = bytes[offset];
+        offset += 1;
+        if (blockSize === 0) break;
+        offset += blockSize;
+      }
+      continue;
+    }
+    if (blockType !== 0x2c || offset + 10 > bytes.length) return 0;
+
+    frames += 1;
+    const localTableFlag = (bytes[offset + 9] & 0x80) !== 0;
+    const localTableSize = localTableFlag ? 3 * (2 ** ((bytes[offset + 9] & 0x07) + 1)) : 0;
+    offset += 10 + localTableSize + 1;
+    while (offset < bytes.length) {
+      const blockSize = bytes[offset];
+      offset += 1;
+      if (blockSize === 0) break;
+      offset += blockSize;
+    }
+  }
+  return frames;
 }
 
 async function isAnimatedImage(file) {
@@ -394,7 +445,7 @@ async function isAnimatedImage(file) {
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const text = new TextDecoder('latin1').decode(bytes);
-  if (file.type === 'image/gif') return true;
+  if (file.type === 'image/gif') return gifFrameCount(bytes) > 1;
   if (file.type === 'image/png' && text.includes('acTL')) return true;
   if (file.type === 'image/webp' && (text.includes('ANIM') || text.includes('ANMF'))) return true;
   if (file.type === 'image/avif' && text.includes('avis')) return true;
@@ -908,6 +959,18 @@ elements.languageOptions.forEach((button) => button.addEventListener('click', ()
   applyLanguage();
 }));
 elements.themeOptions.forEach((button) => button.addEventListener('click', () => setTheme(button.dataset.themeOption)));
+elements.themeColorPicker.addEventListener('input', () => {
+  customColor = elements.themeColorPicker.value;
+  try {
+    localStorage.setItem(CUSTOM_COLOR_STORAGE_KEY, customColor);
+  } catch { /* The picked color remains active for this session. */ }
+  setTheme('custom');
+});
+elements.themeBackgroundUpload.addEventListener('change', async () => {
+  await saveBackgroundFile(elements.themeBackgroundUpload.files[0]);
+  elements.themeBackgroundUpload.value = '';
+});
+elements.removeBackgroundButton.addEventListener('click', clearCustomBackground);
 document.querySelector('#edit-button').addEventListener('click', openEditor);
 document.querySelector('#edit-button-secondary').addEventListener('click', openEditor);
 document.querySelector('#empty-edit-button').addEventListener('click', openEditor);
@@ -962,6 +1025,7 @@ window.addEventListener('offline', updateConnection);
 
 setTheme(theme);
 applyLanguage();
+void restoreBackground();
 updateLessonNotifications();
 setInterval(() => {
   updateTimer();
