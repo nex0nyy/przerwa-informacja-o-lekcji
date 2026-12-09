@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -11,6 +11,16 @@
     <title>Przerwa — plan lekcji</title>
   </head>
   <body>
+    <div class="particle-field" aria-hidden="true">
+      <span style="--x: 8%; --y: 17%; --size: 5px; --duration: 34s; --delay: -8s"></span>
+      <span style="--x: 21%; --y: 68%; --size: 3px; --duration: 41s; --delay: -22s"></span>
+      <span style="--x: 39%; --y: 32%; --size: 4px; --duration: 37s; --delay: -13s"></span>
+      <span style="--x: 54%; --y: 82%; --size: 5px; --duration: 44s; --delay: -31s"></span>
+      <span style="--x: 72%; --y: 21%; --size: 3px; --duration: 32s; --delay: -17s"></span>
+      <span style="--x: 89%; --y: 57%; --size: 4px; --duration: 39s; --delay: -25s"></span>
+      <span style="--x: 32%; --y: 91%; --size: 3px; --duration: 46s; --delay: -5s"></span>
+      <span style="--x: 78%; --y: 91%; --size: 5px; --duration: 36s; --delay: -19s"></span>
+    </div>
     <main class="app-shell">
       <header class="topbar">
         <a class="brand" href="#" aria-label="Przerwa — strona główna">
@@ -19,9 +29,9 @@
         </a>
         <div class="topbar-actions">
           <span class="connection"><span class="connection-dot"></span><span id="connection-label">Gotowe offline</span></span>
-          <a class="icon-button info-button" id="lesson-info-link" href="https://przerwa-informacja-o-lekcji.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Więcej informacji" title="Więcej informacji">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
-          </a>
+          <button class="icon-button notification-button" id="notification-button" type="button" aria-label="Powiadomienia" title="Powiadomienia">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          </button>
           <button class="icon-button install-button" id="install-button" type="button" aria-label="Zainstaluj aplikację" title="Zainstaluj aplikację" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
           </button>
@@ -96,6 +106,23 @@
           <button class="language-option" type="button" data-language="pl" aria-pressed="true">🇵🇱 Polski</button>
           <button class="language-option" type="button" data-language="ru" aria-pressed="false">🇷🇺 Русский</button>
         </div>
+        <p class="field-label theme-label" data-i18n="themeLabel">Motyw</p>
+        <div class="theme-picker" role="group" aria-label="Motyw" data-i18n-aria="themeLabel">
+          <button class="theme-option" type="button" data-theme-option="dark" aria-pressed="true"><span class="theme-swatch swatch-dark"></span><span data-theme-label>Ciemny</span></button>
+          <button class="theme-option" type="button" data-theme-option="liquid" aria-pressed="false"><span class="theme-swatch swatch-liquid"></span><span data-theme-label>Liquid Glass</span></button>
+          <button class="theme-option" type="button" data-theme-option="aurora" aria-pressed="false"><span class="theme-swatch swatch-aurora"></span><span data-theme-label>Neon</span></button>
+          <button class="theme-option" type="button" data-theme-option="pastel" aria-pressed="false"><span class="theme-swatch swatch-pastel"></span><span data-theme-label>Pastelowy</span></button>
+          <button class="theme-option" type="button" data-theme-option="custom" aria-pressed="false"><span class="theme-swatch swatch-custom"></span><span data-theme-label>Własny motyw</span></button>
+        </div>
+        <label class="field-label custom-color-label" for="theme-color-picker" data-i18n="customColorLabel">Własny kolor RGB</label>
+        <input class="theme-color-picker" id="theme-color-picker" type="color" value="#d7f45b" />
+        <label class="field-label background-label" for="theme-background-upload" data-i18n="backgroundLabel">Własne tło</label>
+        <div class="background-controls">
+          <label class="background-upload-button" for="theme-background-upload" data-i18n="chooseBackground">Wybierz obraz</label>
+          <button class="background-remove-button" id="remove-background-button" type="button" data-i18n="removeBackground">Usuń tło</button>
+          <input class="background-file-input" id="theme-background-upload" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp,image/gif" />
+        </div>
+        <p class="background-help" data-i18n="backgroundHelp">Statyczny obraz, do 6 MB. Animowane pliki nie są obsługiwane.</p>
         <label class="field-label" for="editor-day" data-i18n="weekdayLabel">Dzień tygodnia</label>
         <select id="editor-day" class="day-select"></select>
         <div class="editor-list-heading"><span data-i18n="lessonsHeading">Lekcje</span><span data-i18n="timeHeading">Godziny · sala</span></div>
@@ -105,6 +132,22 @@
       <div class="dialog-footer">
         <button class="reset-button" id="reset-button" type="button" data-i18n="resetExample">Przywróć plan początkowy</button>
         <button class="save-button" id="save-button" type="button" data-i18n="save">Zapisz</button>
+      </div>
+    </dialog>
+    <dialog class="notification-dialog" id="notification-dialog" aria-labelledby="notification-title">
+      <form method="dialog" class="notification-dialog-header">
+        <span class="notification-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+        <button class="icon-button notification-close" value="cancel" aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </form>
+      <div class="notification-dialog-content">
+        <h2 id="notification-title" data-i18n="notificationTitle">Powiadomienia o lekcjach</h2>
+        <p id="notification-description" data-i18n="notificationDescription">Przypomnę o lekcji i pokażę, co jest następne.</p>
+        <p class="notification-limit-note" data-i18n="notificationLimit">Powiadomienia z planu przychodzą, gdy aplikacja jest otwarta. Do powiadomień po jej zamknięciu potrzebny jest serwer push.</p>
+        <p class="notification-platform-note" id="notification-platform-note" hidden></p>
+        <div class="notification-dialog-actions">
+          <button class="notification-enable-button" id="notification-enable" type="button" data-i18n="notificationEnable">Włącz powiadomienia</button>
+          <button class="notification-later-button" id="notification-later" type="button" data-i18n="notificationLater">Może później</button>
+        </div>
       </div>
     </dialog>
     <div class="dynamic-island is-idle" id="toast" role="status" aria-live="polite" aria-atomic="true">

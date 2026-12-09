@@ -1,4 +1,4 @@
-const CACHE_NAME = 'przerwa-shell-v9';
+const CACHE_NAME = 'przerwa-shell-v12';
 const APP_SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -22,4 +22,13 @@ self.addEventListener('fetch', (event) => {
     }
     return response;
   }).catch(() => caches.match('./index.html'))));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+    const appClient = clients.find((client) => new URL(client.url).origin === self.location.origin);
+    if (appClient) return appClient.focus();
+    return self.clients.openWindow('./');
+  }));
 });

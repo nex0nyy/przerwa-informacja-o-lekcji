@@ -1,10 +1,15 @@
 const STORAGE_KEY = 'przerwa-schedule';
 const LEGACY_STORAGE_KEYS = ['peremena-schedule-v2', 'peremena-schedule-v1'];
 const LANGUAGE_STORAGE_KEY = 'peremena-language-v2';
+const THEME_STORAGE_KEY = 'przerwa-theme-v1';
+const CUSTOM_COLOR_STORAGE_KEY = 'przerwa-custom-color-v1';
+const BACKGROUND_DB_NAME = 'przerwa-custom-background';
+const BACKGROUND_STORE_NAME = 'backgrounds';
+const NOTIFICATION_PROMPT_DISMISSED_KEY = 'przerwa-notification-prompt-dismissed';
 const TEXT = {
   ru: {
     brand: 'перемена', siteTitle: 'Перемена — расписание', description: 'Твоё расписание уроков и таймер до звонка. Работает офлайн.',
-    home: 'Przerwa — strona główna', editSchedule: 'Изменить расписание', install: 'Установить приложение', infoLink: 'Подробнее об уроках',
+    home: 'Przerwa — strona główna', editSchedule: 'Изменить расписание', install: 'Установить приложение',
     todayLabel: 'ТВОЙ ШКОЛЬНЫЙ ДЕНЬ', anotherDay: 'РАСПИСАНИЕ НА ДЕНЬ', pageTitle: 'Расписание',
     dashboardLabel: 'Текущий урок и расписание', countdownLabel: 'Осталось времени', dayPlan: 'ПЛАН НА ДЕНЬ', lessonsHeading: 'Уроки', change: 'Изменить',
     completionSummary: 'Пройдено {done} из {total}', moreLessons: 'Ещё {count} урока · до {end}', showLess: 'Свернуть',
@@ -25,13 +30,24 @@ const TEXT = {
     saved: 'Расписание сохранено на устройстве', resetLoaded: 'Исходное расписание загружено. Нажми «Сохранить»', installed: 'Приложение установлено',
     lessonStarted: 'Урок начался', breakStarted: 'Началась перемена', lessonsDone: 'Уроки на сегодня закончились',
     reminderTitle: 'До урока 5 минут', reminderDetail: '{subject} · начало в {time}',
+    notificationTitle: 'Уведомления об уроках', notificationDescription: 'Напомню о скором уроке и покажу, что будет дальше.',
+    notificationEnable: 'Включить уведомления', notificationLater: 'Может быть позже',
+    notificationIosInstall: 'На iPhone сначала добавь Przerwa на экран «Домой»: Safari → Поделиться → На экран «Домой». Затем открой установленное приложение и включи уведомления здесь.',
+    notificationLimit: 'Уведомления из расписания приходят, пока приложение открыто. Чтобы получать их после закрытия, нужен сервер push-уведомлений.',
+    notificationUnsupported: 'Этот браузер не поддерживает уведомления. Открой приложение в Safari на iPhone или Chrome на Android.',
+    notificationGranted: 'Уведомления включены', notificationDenied: 'Разрешение отключено в настройках браузера',
+    notificationNeedInstall: 'Сначала установи приложение на экран «Домой»',
+    themeLabel: 'Тема оформления', themeDark: 'Тёмная', themeLiquid: 'Liquid Glass', themeAurora: 'Неон', themePastel: 'Пастель', themeCustom: 'Своя тема',
+    customColorLabel: 'Свой RGB-цвет', backgroundLabel: 'Свой фон', backgroundHelp: 'Статичное изображение, до 6 МБ. Анимированные файлы не поддерживаются.',
+    chooseBackground: 'Выбрать изображение', removeBackground: 'Убрать фон', backgroundInvalid: 'Выбери статичное изображение PNG, JPEG, WebP, AVIF или BMP до 6 МБ.',
+    backgroundAnimated: 'Похоже, изображение анимированное. Выбери статичный файл.', backgroundSaved: 'Фон сохранён на устройстве', backgroundRemoved: 'Свой фон удалён', backgroundStorageError: 'Не удалось сохранить фон. Попробуй изображение меньшего размера.',
     days: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
     daysShort: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'],
     sample: ['Математика', 'Русский язык', 'Информатика', 'История', 'Английский язык', 'Физкультура', 'Биология'],
   },
   pl: {
     brand: 'przerwa', siteTitle: 'Przerwa — plan lekcji', description: 'Plan lekcji i odliczanie do dzwonka. Działa offline.',
-    home: 'Przerwa — strona główna', editSchedule: 'Edytuj plan lekcji', install: 'Zainstaluj aplikację', infoLink: 'Więcej informacji o lekcjach',
+    home: 'Przerwa — strona główna', editSchedule: 'Edytuj plan lekcji', install: 'Zainstaluj aplikację',
     todayLabel: 'TWÓJ PLAN NA DZIŚ', anotherDay: 'PLAN NA WYBRANY DZIEŃ', pageTitle: 'Plan lekcji',
     dashboardLabel: 'Bieżąca lekcja i plan', countdownLabel: 'Pozostały czas', dayPlan: 'PLAN DNIA', lessonsHeading: 'Lekcje', change: 'Edytuj',
     completionSummary: 'Zrealizowano {done} z {total}', moreLessons: 'Jeszcze {count} lekcji · do {end}', showLess: 'Pokaż mniej',
@@ -52,6 +68,17 @@ const TEXT = {
     saved: 'Plan zapisany na urządzeniu', resetLoaded: 'Plan początkowy wczytany. Kliknij „Zapisz”', installed: 'Aplikacja zainstalowana',
     lessonStarted: 'Lekcja się zaczęła', breakStarted: 'Zaczęła się przerwa', lessonsDone: 'Koniec lekcji na dziś',
     reminderTitle: 'Lekcja za 5 minut', reminderDetail: '{subject} · początek o {time}',
+    notificationTitle: 'Powiadomienia o lekcjach', notificationDescription: 'Przypomnę o zbliżającej się lekcji i pokażę, co będzie dalej.',
+    notificationEnable: 'Włącz powiadomienia', notificationLater: 'Może później',
+    notificationIosInstall: 'Na iPhonie najpierw dodaj Przerwa do ekranu początkowego: Safari → Udostępnij → Do ekranu początkowego. Następnie otwórz zainstalowaną aplikację i włącz tu powiadomienia.',
+    notificationLimit: 'Powiadomienia z planu przychodzą, gdy aplikacja jest otwarta. Do powiadomień po jej zamknięciu potrzebny jest serwer push.',
+    notificationUnsupported: 'Ta przeglądarka nie obsługuje powiadomień. Otwórz aplikację w Safari na iPhonie lub Chrome na Androidzie.',
+    notificationGranted: 'Powiadomienia są włączone', notificationDenied: 'Zezwolenie jest wyłączone w ustawieniach przeglądarki',
+    notificationNeedInstall: 'Najpierw dodaj aplikację do ekranu początkowego',
+    themeLabel: 'Motyw', themeDark: 'Ciemny', themeLiquid: 'Liquid Glass', themeAurora: 'Neon', themePastel: 'Pastelowy', themeCustom: 'Własny motyw',
+    customColorLabel: 'Własny kolor RGB', backgroundLabel: 'Własne tło', backgroundHelp: 'Statyczny obraz, do 6 MB. Animowane pliki nie są obsługiwane.',
+    chooseBackground: 'Wybierz obraz', removeBackground: 'Usuń tło', backgroundInvalid: 'Wybierz statyczny obraz PNG, JPEG, WebP, AVIF lub BMP do 6 MB.',
+    backgroundAnimated: 'Wygląda na to, że obraz jest animowany. Wybierz statyczny plik.', backgroundSaved: 'Tło zapisane na urządzeniu', backgroundRemoved: 'Własne tło usunięte', backgroundStorageError: 'Nie udało się zapisać tła. Wybierz mniejszy obraz.',
     days: ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'],
     daysShort: ['PON', 'WT', 'ŚR', 'CZW', 'PT', 'SOB'],
     sample: ['Matematyka', 'Język polski', 'Informatyka', 'Historia', 'Język angielski', 'Wychowanie fizyczne', 'Biologia'],
@@ -67,7 +94,28 @@ function loadLanguage() {
   }
 }
 
+function loadTheme() {
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    return ['dark', 'liquid', 'aurora', 'pastel', 'custom'].includes(savedTheme) ? savedTheme : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+function loadCustomColor() {
+  try {
+    const savedColor = localStorage.getItem(CUSTOM_COLOR_STORAGE_KEY);
+    return /^#[\da-f]{6}$/i.test(savedColor || '') ? savedColor : '#d7f45b';
+  } catch {
+    return '#d7f45b';
+  }
+}
+
 let language = loadLanguage();
+let theme = loadTheme();
+let customColor = loadCustomColor();
+let customBackgroundUrl = '';
 let DAY_NAMES = TEXT[language].days;
 let DAY_SHORT = TEXT[language].daysShort;
 
@@ -189,8 +237,17 @@ const elements = {
   editorDay: document.querySelector('#editor-day'),
   editorRows: document.querySelector('#editor-rows'),
   languageOptions: [...document.querySelectorAll('[data-language]')],
+  themeOptions: [...document.querySelectorAll('[data-theme-option]')],
+  themeColorPicker: document.querySelector('#theme-color-picker'),
+  themeBackgroundUpload: document.querySelector('#theme-background-upload'),
+  removeBackgroundButton: document.querySelector('#remove-background-button'),
   installButton: document.querySelector('#install-button'),
-  infoLink: document.querySelector('#lesson-info-link'),
+  notificationButton: document.querySelector('#notification-button'),
+  notificationDialog: document.querySelector('#notification-dialog'),
+  notificationDescription: document.querySelector('#notification-description'),
+  notificationPlatformNote: document.querySelector('#notification-platform-note'),
+  notificationEnable: document.querySelector('#notification-enable'),
+  notificationLater: document.querySelector('#notification-later'),
   connection: document.querySelector('.connection'),
   connectionLabel: document.querySelector('#connection-label'),
   toast: document.querySelector('#toast'),
@@ -211,12 +268,21 @@ function applyLanguage() {
   document.querySelector('.close-button').setAttribute('aria-label', t('close'));
   elements.installButton.setAttribute('aria-label', t('install'));
   elements.installButton.title = t('install');
-  elements.infoLink.setAttribute('aria-label', t('infoLink'));
-  elements.infoLink.title = t('infoLink');
+  elements.notificationButton.setAttribute('aria-label', t('notificationTitle'));
+  elements.notificationButton.title = t('notificationTitle');
+  document.querySelector('.notification-close').setAttribute('aria-label', t('close'));
   elements.dayTabs.setAttribute('aria-label', t('weekdayLabel'));
   elements.languageOptions.forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
   });
+  elements.notificationEnable.textContent = t('notificationEnable');
+  elements.notificationLater.textContent = t('notificationLater');
+  elements.themeOptions.forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.themeOption === theme));
+    const label = button.querySelector('[data-theme-label]');
+    if (label) label.textContent = t(`theme${button.dataset.themeOption[0].toUpperCase()}${button.dataset.themeOption.slice(1)}`);
+  });
+  if (elements.notificationDialog.open) updateNotificationDialog();
   document.querySelectorAll('[data-i18n]').forEach((element) => {
     element.textContent = t(element.dataset.i18n);
   });
@@ -227,6 +293,134 @@ function applyLanguage() {
   if (elements.editorRows.children.length) labelEditorRows();
   renderAll();
   updateConnection();
+}
+
+function setTheme(nextTheme) {
+  if (!['dark', 'liquid', 'aurora', 'pastel', 'custom'].includes(nextTheme)) return;
+  theme = nextTheme;
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = ({
+    dark: '#101114',
+    liquid: '#f1effb',
+    aurora: '#10101b',
+    pastel: '#edf3ff',
+    custom: customColor,
+  })[theme];
+  applyCustomColor();
+  if (elements.themeColorPicker) elements.themeColorPicker.value = customColor;
+  elements.themeOptions.forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.themeOption === theme));
+  });
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch { /* Theme still applies for the current session. */ }
+}
+
+function applyCustomColor() {
+  const hex = customColor.slice(1);
+  const red = Number.parseInt(hex.slice(0, 2), 16);
+  const green = Number.parseInt(hex.slice(2, 4), 16);
+  const blue = Number.parseInt(hex.slice(4, 6), 16);
+  const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+  document.documentElement.style.setProperty('--user-accent', customColor);
+  document.documentElement.style.setProperty('--user-accent-rgb', `${red}, ${green}, ${blue}`);
+  document.documentElement.style.setProperty('--user-accent-ink', luminance > 0.58 ? '#181721' : '#fff');
+  document.documentElement.style.setProperty('--user-background-image', customBackgroundUrl ? `url("${customBackgroundUrl}")` : 'none');
+}
+
+function openBackgroundDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(BACKGROUND_DB_NAME, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(BACKGROUND_STORE_NAME);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function storeBackground(blob) {
+  const database = await openBackgroundDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(BACKGROUND_STORE_NAME, 'readwrite');
+    transaction.objectStore(BACKGROUND_STORE_NAME).put(blob, 'active');
+    transaction.oncomplete = () => { database.close(); resolve(); };
+    transaction.onerror = () => { database.close(); reject(transaction.error); };
+    transaction.onabort = () => { database.close(); reject(transaction.error); };
+  });
+}
+
+async function readBackground() {
+  const database = await openBackgroundDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(BACKGROUND_STORE_NAME, 'readonly');
+    const request = transaction.objectStore(BACKGROUND_STORE_NAME).get('active');
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error);
+    transaction.oncomplete = () => database.close();
+    transaction.onerror = () => { database.close(); reject(transaction.error); };
+  });
+}
+
+async function deleteBackground() {
+  const database = await openBackgroundDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(BACKGROUND_STORE_NAME, 'readwrite');
+    transaction.objectStore(BACKGROUND_STORE_NAME).delete('active');
+    transaction.oncomplete = () => { database.close(); resolve(); };
+    transaction.onerror = () => { database.close(); reject(transaction.error); };
+  });
+}
+
+async function restoreBackground() {
+  try {
+    const blob = await readBackground();
+    if (!blob) return;
+    customBackgroundUrl = URL.createObjectURL(blob);
+    applyCustomColor();
+  } catch {
+    customBackgroundUrl = '';
+  }
+}
+
+async function isAnimatedImage(file) {
+  if ('ImageDecoder' in window) {
+    try {
+      const decoder = new ImageDecoder({ data: await file.arrayBuffer(), type: file.type });
+      await decoder.tracks.ready;
+      const animated = (decoder.tracks.selectedTrack?.frameCount || 1) > 1;
+      decoder.close();
+      return animated;
+    } catch { /* Fall back to format-specific animation markers. */ }
+  }
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const text = new TextDecoder('latin1').decode(bytes);
+  if (file.type === 'image/gif') return true;
+  if (file.type === 'image/png' && text.includes('acTL')) return true;
+  if (file.type === 'image/webp' && (text.includes('ANIM') || text.includes('ANMF'))) return true;
+  if (file.type === 'image/avif' && text.includes('avis')) return true;
+  return false;
+}
+
+async function saveBackgroundFile(file) {
+  const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/bmp', 'image/gif'];
+  if (!file || !allowedTypes.includes(file.type) || file.size > 6 * 1024 * 1024) {
+    showToast(t('backgroundInvalid'));
+    return;
+  }
+  if (await isAnimatedImage(file)) {
+    showToast(t('backgroundAnimated'));
+    return;
+  }
+  try {
+    await createImageBitmap(file).then((bitmap) => bitmap.close());
+    await storeBackground(file);
+    if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
+    customBackgroundUrl = URL.createObjectURL(file);
+    applyCustomColor();
+    showToast(t('backgroundSaved'));
+  } catch {
+    showToast(t('backgroundStorageError'));
+  }
 }
 
 function dateForWeekday(index) {
@@ -302,10 +496,24 @@ function getDayStatus(lessons, now) {
   return lessons.length ? { type: 'done', lesson: lessons.at(-1), index: lessons.length - 1 } : { type: 'empty' };
 }
 
+function getSelectedDayStatus(lessons, now) {
+  if (!lessons.length) return { type: 'empty' };
+
+  const selectedDate = dateForWeekday(selectedDay);
+  const selectedDayKey = selectedDate.toDateString();
+  const todayKey = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toDateString();
+  if (selectedDayKey === todayKey) return getDayStatus(lessons, now);
+  if (selectedDate > now) {
+    return { type: 'before', lesson: lessons[0], index: 0, start: toMinutes(lessons[0].start), end: toMinutes(lessons[0].end), dayOffset: true };
+  }
+  return { type: 'done', lesson: lessons.at(-1), index: lessons.length - 1 };
+}
+
 function updateTimer() {
   const lessons = sortedLessons().filter((lesson) => !lesson.cancelled);
   const now = new Date();
-  const status = getDayStatus(lessons, now);
+  const selectedDate = dateForWeekday(selectedDay);
+  const status = getSelectedDayStatus(lessons, now);
   elements.clockLabel.textContent = formatTime(now);
   elements.scheduleDayName.textContent = DAY_NAMES[selectedDay].toLocaleLowerCase(language === 'pl' ? 'pl-PL' : 'ru-RU');
   elements.lessonCounter.textContent = lessons.length ? `${String(Math.max(0, status.index ?? 0) + 1).padStart(2, '0')} / ${String(lessons.length).padStart(2, '0')}` : '';
@@ -336,7 +544,7 @@ function updateTimer() {
     elements.progressStart.textContent = status.lesson.start;
     elements.progressEnd.textContent = status.lesson.end;
   } else if (status.type === 'break' || status.type === 'before') {
-    const target = new Date(now);
+    const target = new Date(status.dayOffset ? selectedDate : now);
     target.setHours(Math.floor(status.start / 60), status.start % 60, 0, 0);
     const remaining = Math.max(0, target - now);
     elements.timerState.textContent = t(status.type === 'break' ? 'breakNow' : 'beforeStart');
@@ -384,7 +592,7 @@ function formatRemaining(milliseconds) {
 function renderLessons() {
   const allLessons = sortedLessons();
   const lessons = allLessons.filter((lesson) => !lesson.cancelled);
-  const status = getDayStatus(lessons, new Date());
+  const status = getSelectedDayStatus(lessons, new Date());
   renderedLessonState = `${selectedDay}:${status.type}:${status.index ?? ''}`;
   elements.lessonList.replaceChildren();
   elements.emptyState.hidden = allLessons.length > 0;
@@ -397,7 +605,13 @@ function renderLessons() {
     row.className = `lesson-row lesson-accent-${index % 5}${lesson.cancelled ? ' is-cancelled' : ''}${status.type === 'lesson' && status.lesson === lesson ? ' is-current' : ''}`;
     const time = document.createElement('span');
     time.className = 'lesson-time';
-    time.textContent = lesson.start;
+    const timeStart = document.createElement('span');
+    timeStart.className = 'lesson-time-start';
+    timeStart.textContent = lesson.start;
+    const timeEnd = document.createElement('span');
+    timeEnd.className = 'lesson-time-end';
+    timeEnd.textContent = lesson.end;
+    time.append(timeStart, timeEnd);
     const name = document.createElement('span');
     name.className = 'lesson-name';
     name.textContent = lesson.subject;
@@ -537,6 +751,83 @@ function showToast(message, detail = '') {
   }, 3900);
 }
 
+function isIosDevice() {
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isStandaloneApp() {
+  return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+}
+
+function updateNotificationDialog() {
+  const supported = 'Notification' in window && 'serviceWorker' in navigator;
+  const needsIosInstall = isIosDevice() && !isStandaloneApp();
+  elements.notificationEnable.disabled = !supported || needsIosInstall || Notification.permission !== 'default';
+  elements.notificationPlatformNote.hidden = true;
+  elements.notificationDescription.textContent = t('notificationDescription');
+
+  if (!supported) {
+    elements.notificationDescription.textContent = t('notificationUnsupported');
+    elements.notificationPlatformNote.hidden = true;
+    return;
+  }
+  if (needsIosInstall) {
+    elements.notificationPlatformNote.textContent = t('notificationIosInstall');
+    elements.notificationPlatformNote.hidden = false;
+    elements.notificationEnable.textContent = t('notificationNeedInstall');
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    elements.notificationDescription.textContent = t('notificationGranted');
+    elements.notificationEnable.disabled = true;
+  } else if (Notification.permission === 'denied') {
+    elements.notificationDescription.textContent = t('notificationDenied');
+    elements.notificationEnable.disabled = true;
+  }
+}
+
+function openNotificationDialog() {
+  updateNotificationDialog();
+  if (!elements.notificationDialog.open) elements.notificationDialog.showModal();
+}
+
+async function requestNotificationPermission() {
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+    updateNotificationDialog();
+    return;
+  }
+
+  try {
+    const permission = await Notification.requestPermission();
+    elements.notificationDialog.close();
+    if (permission === 'granted') {
+      showToast(t('notificationGranted'));
+    } else if (permission === 'denied') {
+      showToast(t('notificationDenied'));
+    }
+  } catch {
+    showToast(t('notificationUnsupported'));
+  }
+}
+
+async function showNativeNotification(title, body, tag) {
+  if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return;
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    await registration.showNotification(title, {
+      body,
+      tag,
+      icon: './icon.svg',
+      badge: './icon.svg',
+      renotify: false,
+      data: { url: './' },
+    });
+  } catch {
+    // Notification delivery is optional when browser or OS background restrictions apply.
+  }
+}
+
 function updateLessonNotifications() {
   const now = new Date();
   const todayIndex = (now.getDay() + 6) % 7;
@@ -547,11 +838,16 @@ function updateLessonNotifications() {
   const stateKey = `${status.type}:${status.index ?? ''}`;
   if (lastNotifiedTimerState !== null && lastNotifiedTimerState !== stateKey) {
     if (status.type === 'lesson') {
-      showToast(t('lessonStarted'), `${status.lesson.subject} · ${status.lesson.start}–${status.lesson.end}`);
+      const detail = `${status.lesson.subject} · ${status.lesson.start}–${status.lesson.end}`;
+      showToast(t('lessonStarted'), detail);
+      void showNativeNotification(t('lessonStarted'), detail, `lesson-${now.toDateString()}-${status.lesson.start}`);
     } else if (status.type === 'break') {
-      showToast(t('breakStarted'), t('next', { subject: status.lesson.subject, time: status.lesson.start }));
+      const detail = t('next', { subject: status.lesson.subject, time: status.lesson.start });
+      showToast(t('breakStarted'), detail);
+      void showNativeNotification(t('breakStarted'), detail, `break-${now.toDateString()}-${status.lesson.start}`);
     } else if (status.type === 'done') {
       showToast(t('lessonsDone'));
+      void showNativeNotification(t('lessonsDone'), '', `done-${now.toDateString()}`);
     }
   }
   lastNotifiedTimerState = stateKey;
@@ -563,7 +859,9 @@ function updateLessonNotifications() {
   const reminderKey = `${now.toDateString()}:${status.lesson.start}`;
   if (remaining <= 5 * 60_000 && remaining > 4 * 60_000 && !notifiedReminders.has(reminderKey)) {
     notifiedReminders.add(reminderKey);
-    showToast(t('reminderTitle'), t('reminderDetail', { subject: status.lesson.subject, time: status.lesson.start }));
+    const detail = t('reminderDetail', { subject: status.lesson.subject, time: status.lesson.start });
+    showToast(t('reminderTitle'), detail);
+    void showNativeNotification(t('reminderTitle'), detail, `reminder-${reminderKey}`);
   }
 }
 
@@ -609,6 +907,7 @@ elements.languageOptions.forEach((button) => button.addEventListener('click', ()
   } catch { /* The selected language still applies for this session. */ }
   applyLanguage();
 }));
+elements.themeOptions.forEach((button) => button.addEventListener('click', () => setTheme(button.dataset.themeOption)));
 document.querySelector('#edit-button').addEventListener('click', openEditor);
 document.querySelector('#edit-button-secondary').addEventListener('click', openEditor);
 document.querySelector('#empty-edit-button').addEventListener('click', openEditor);
@@ -628,6 +927,14 @@ document.querySelector('#reset-button').addEventListener('click', () => {
 elements.moreLessonsButton.addEventListener('click', () => {
   showAllLessons = !showAllLessons;
   renderLessons();
+});
+elements.notificationButton.addEventListener('click', openNotificationDialog);
+elements.notificationEnable.addEventListener('click', requestNotificationPermission);
+elements.notificationLater.addEventListener('click', () => elements.notificationDialog.close());
+elements.notificationDialog.addEventListener('close', () => {
+  try {
+    localStorage.setItem(NOTIFICATION_PROMPT_DISMISSED_KEY, 'true');
+  } catch { /* The prompt can still be reopened from the bell button. */ }
 });
 
 function updateConnection() {
@@ -653,11 +960,12 @@ window.addEventListener('appinstalled', () => showToast(t('installed')));
 window.addEventListener('online', updateConnection);
 window.addEventListener('offline', updateConnection);
 
+setTheme(theme);
 applyLanguage();
 updateLessonNotifications();
 setInterval(() => {
   updateTimer();
-  const status = getDayStatus(sortedLessons().filter((lesson) => !lesson.cancelled), new Date());
+  const status = getSelectedDayStatus(sortedLessons().filter((lesson) => !lesson.cancelled), new Date());
   const lessonState = `${selectedDay}:${status.type}:${status.index ?? ''}`;
   if (lessonState !== renderedLessonState) renderLessons();
   updateLessonNotifications();
@@ -670,7 +978,15 @@ document.addEventListener('visibilitychange', () => {
 });
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {
-    elements.connectionLabel.textContent = t('offlineUnavailable');
-  }));
+  window.addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register('./sw.js');
+      await navigator.serviceWorker.ready;
+      const dismissed = localStorage.getItem(NOTIFICATION_PROMPT_DISMISSED_KEY) === 'true';
+      const shouldAsk = 'Notification' in window && Notification.permission === 'default' && !dismissed;
+      if (shouldAsk) setTimeout(openNotificationDialog, 450);
+    } catch {
+      elements.connectionLabel.textContent = t('offlineUnavailable');
+    }
+  });
 }
