@@ -1,4 +1,4 @@
-const CACHE_NAME = 'peremena-shell-v4';
+const CACHE_NAME = 'przerwa-shell-v9';
 const APP_SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

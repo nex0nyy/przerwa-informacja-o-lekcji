@@ -1,28 +1,31 @@
 <!doctype html>
-<html lang="ru">
+<html lang="pl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f4f3ed" />
-    <meta name="description" content="Твоё расписание уроков и таймер до звонка. Работает офлайн." />
+    <meta name="theme-color" content="#101114" />
+    <meta name="description" content="Plan lekcji i odliczanie do dzwonka. Działa offline." />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
-    <title>Перемена — расписание</title>
+    <title>Przerwa — plan lekcji</title>
   </head>
   <body>
     <main class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="Перемена — главная">
+        <a class="brand" href="#" aria-label="Przerwa — strona główna">
           <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span id="brand-name">перемена<span class="brand-dot">.</span></span>
+          <span id="brand-name">przerwa<span class="brand-dot">.</span></span>
         </a>
         <div class="topbar-actions">
-          <span class="connection"><span class="connection-dot"></span><span id="connection-label">Офлайн готов</span></span>
-          <button class="icon-button install-button" id="install-button" type="button" aria-label="Установить приложение" title="Установить приложение" hidden>
+          <span class="connection"><span class="connection-dot"></span><span id="connection-label">Gotowe offline</span></span>
+          <a class="icon-button info-button" id="lesson-info-link" href="https://przerwa-informacja-o-lekcji.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Więcej informacji" title="Więcej informacji">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
+          </a>
+          <button class="icon-button install-button" id="install-button" type="button" aria-label="Zainstaluj aplikację" title="Zainstaluj aplikację" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
           </button>
-          <button class="icon-button settings-button" id="edit-button" type="button" aria-label="Изменить расписание" title="Изменить расписание">
+          <button class="icon-button settings-button" id="edit-button" type="button" aria-label="Edytuj plan lekcji" title="Edytuj plan lekcji">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9L16 20.5h-2.8l-.4-1.8a8 8 0 0 1-1.7-.5l-1.5 1-2-2 1-1.5a8 8 0 0 1-.5-1.7L6.3 13v-2.8l1.8-.4a8 8 0 0 1 .5-1.7l-1-1.5 2-2 1.5 1a8 8 0 0 1 1.7-.5l.4-1.8H16l.4 1.8a8 8 0 0 1 1.7.5l1.5-1 2 2-1 1.5a8 8 0 0 1 .5 1.7l1.8.4V13l-1.8.4a8 8 0 0 1-.5 1.6Z"/></svg>
           </button>
         </div>
@@ -30,76 +33,84 @@
 
       <section class="intro" aria-labelledby="page-title">
         <div>
-          <p class="eyebrow" id="today-label" data-i18n="todayLabel">ТВОЙ ШКОЛЬНЫЙ ДЕНЬ</p>
-          <h1 id="page-title" data-i18n="pageTitle">Расписание</h1>
+          <p class="eyebrow" id="today-label" data-i18n="todayLabel">TWÓJ PLAN NA DZIŚ</p>
+          <h1 id="page-title" data-i18n="pageTitle">Plan lekcji</h1>
         </div>
         <p class="today-date" id="date-label"></p>
       </section>
 
-      <nav class="day-tabs" id="day-tabs" aria-label="Дни недели"></nav>
+      <nav class="day-tabs" id="day-tabs" aria-label="Dni tygodnia"></nav>
 
-      <section class="dashboard" aria-label="Текущий урок и расписание" data-i18n-aria="dashboardLabel">
+      <section class="dashboard" aria-label="Bieżąca lekcja i plan" data-i18n-aria="dashboardLabel">
         <article class="timer-panel" id="timer-panel" aria-live="off">
           <div class="timer-topline">
-            <span class="live-label"><span class="live-pulse"></span><span id="timer-state">СЕЙЧАС</span></span>
+            <span class="live-label"><span class="live-pulse"></span><span id="timer-state">TERAZ</span></span>
             <span class="lesson-counter" id="lesson-counter"></span>
           </div>
           <div class="timer-content">
             <div class="timer-copy">
-              <p class="timer-caption" id="timer-caption">До конца урока</p>
-              <h2 id="timer-title">Загружаем расписание</h2>
+              <p class="timer-caption" id="timer-caption">Do końca lekcji</p>
+              <h2 id="timer-title">Wczytywanie planu</h2>
               <p class="timer-meta" id="timer-meta"></p>
             </div>
-            <div class="countdown" id="countdown" aria-label="Осталось времени" data-i18n-aria="countdownLabel">--:--</div>
+            <div class="countdown" id="countdown" aria-label="Pozostały czas" data-i18n-aria="countdownLabel">--:--</div>
           </div>
           <div class="progress-track" id="progress-track" aria-hidden="true"><span id="progress-bar"></span></div>
           <div class="timer-footer"><span id="progress-start"></span><span id="progress-end"></span></div>
+          <div class="completion-summary" id="completion-summary" hidden>
+            <span id="completion-label"></span>
+            <div class="completion-segments" id="completion-segments" aria-hidden="true"></div>
+          </div>
           <div class="timer-decoration" aria-hidden="true"></div>
         </article>
 
         <section class="schedule-section" aria-labelledby="schedule-heading">
           <div class="section-heading">
             <div>
-              <p class="eyebrow" data-i18n="dayPlan">ПЛАН НА ДЕНЬ</p>
-              <h2 id="schedule-heading"><span data-i18n="lessonsHeading">Уроки</span> <span id="schedule-day-name"></span></h2>
+              <p class="eyebrow" data-i18n="dayPlan">PLAN DNIA</p>
+              <h2 id="schedule-heading"><span data-i18n="lessonsHeading">Lekcje</span> <span id="schedule-day-name"></span></h2>
             </div>
             <button class="text-button" id="edit-button-secondary" type="button"><span data-i18n="change">Изменить</span> <span aria-hidden="true">↗</span></button>
           </div>
           <div class="lesson-list" id="lesson-list"></div>
+          <button class="more-lessons-button" id="more-lessons-button" type="button" hidden></button>
           <div class="empty-state" id="empty-state" hidden>
             <span class="empty-mark" aria-hidden="true">＋</span>
-            <p data-i18n="emptyDay">На этот день пока ничего не запланировано.</p>
-            <button class="text-button" id="empty-edit-button" type="button"><span data-i18n="addLessons">Добавить уроки</span> <span aria-hidden="true">↗</span></button>
+            <p data-i18n="emptyDay">Na ten dzień nie zaplanowano jeszcze lekcji.</p>
+              <button class="text-button" id="empty-edit-button" type="button"><span data-i18n="addLessons">Dodaj lekcje</span> <span aria-hidden="true">↗</span></button>
           </div>
         </section>
       </section>
 
-      <footer class="app-footer"><span data-i18n="tagline">Твоё расписание. Твой ритм.</span><span id="clock-label"></span></footer>
+      <footer class="app-footer"><span data-i18n="tagline">Twój plan. Twój rytm.</span><span id="clock-label"></span></footer>
     </main>
 
     <dialog class="editor-dialog" id="editor-dialog" aria-labelledby="editor-title">
       <form method="dialog" class="dialog-header">
-        <div><p class="eyebrow" data-i18n="settings">НАСТРОЙКА</p><h2 id="editor-title" data-i18n="editorTitle">Моё расписание</h2></div>
-        <button class="icon-button close-button" value="cancel" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <div><p class="eyebrow" data-i18n="settings">USTAWIENIA</p><h2 id="editor-title" data-i18n="editorTitle">Mój plan lekcji</h2></div>
+        <button class="icon-button close-button" value="cancel" aria-label="Zamknij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </form>
       <div class="editor-body">
-        <label class="field-label" id="language-label" data-i18n="languageLabel">Язык</label>
+        <label class="field-label" id="language-label" data-i18n="languageLabel">Język</label>
         <div class="language-switch" role="group" aria-labelledby="language-label">
-          <button class="language-option" type="button" data-language="ru" aria-pressed="true">🇷🇺 Русский</button>
-          <button class="language-option" type="button" data-language="pl" aria-pressed="false">🇵🇱 Polski</button>
+          <button class="language-option" type="button" data-language="pl" aria-pressed="true">🇵🇱 Polski</button>
+          <button class="language-option" type="button" data-language="ru" aria-pressed="false">🇷🇺 Русский</button>
         </div>
-        <label class="field-label" for="editor-day" data-i18n="weekdayLabel">День недели</label>
+        <label class="field-label" for="editor-day" data-i18n="weekdayLabel">Dzień tygodnia</label>
         <select id="editor-day" class="day-select"></select>
-        <div class="editor-list-heading"><span data-i18n="lessonsHeading">Уроки</span><span data-i18n="timeHeading">Время</span></div>
+        <div class="editor-list-heading"><span data-i18n="lessonsHeading">Lekcje</span><span data-i18n="timeHeading">Godziny · sala</span></div>
         <div class="editor-rows" id="editor-rows"></div>
         <button class="add-lesson-button" id="add-lesson-button" type="button"><span aria-hidden="true">＋</span> <span data-i18n="addLesson">Добавить урок</span></button>
       </div>
       <div class="dialog-footer">
-        <button class="reset-button" id="reset-button" type="button" data-i18n="resetExample">Сбросить пример</button>
-        <button class="save-button" id="save-button" type="button" data-i18n="save">Сохранить</button>
+        <button class="reset-button" id="reset-button" type="button" data-i18n="resetExample">Przywróć plan początkowy</button>
+        <button class="save-button" id="save-button" type="button" data-i18n="save">Zapisz</button>
       </div>
     </dialog>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="dynamic-island is-idle" id="toast" role="status" aria-live="polite" aria-atomic="true">
+      <span class="island-icon" aria-hidden="true"><span></span></span>
+      <span class="island-copy"><strong id="island-title"></strong><span id="island-detail"></span></span>
+    </div>
     <script src="app.js" defer></script>
   </body>
 </html>

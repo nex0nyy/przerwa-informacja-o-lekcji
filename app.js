@@ -1,11 +1,13 @@
-const STORAGE_KEY = 'peremena-schedule-v2';
-const LANGUAGE_STORAGE_KEY = 'peremena-language-v1';
+const STORAGE_KEY = 'przerwa-schedule';
+const LEGACY_STORAGE_KEYS = ['peremena-schedule-v2', 'peremena-schedule-v1'];
+const LANGUAGE_STORAGE_KEY = 'peremena-language-v2';
 const TEXT = {
   ru: {
     brand: 'перемена', siteTitle: 'Перемена — расписание', description: 'Твоё расписание уроков и таймер до звонка. Работает офлайн.',
-    home: 'Перемена — главная', editSchedule: 'Изменить расписание', install: 'Установить приложение',
+    home: 'Przerwa — strona główna', editSchedule: 'Изменить расписание', install: 'Установить приложение', infoLink: 'Подробнее об уроках',
     todayLabel: 'ТВОЙ ШКОЛЬНЫЙ ДЕНЬ', anotherDay: 'РАСПИСАНИЕ НА ДЕНЬ', pageTitle: 'Расписание',
     dashboardLabel: 'Текущий урок и расписание', countdownLabel: 'Осталось времени', dayPlan: 'ПЛАН НА ДЕНЬ', lessonsHeading: 'Уроки', change: 'Изменить',
+    completionSummary: 'Пройдено {done} из {total}', moreLessons: 'Ещё {count} урока · до {end}', showLess: 'Свернуть',
     emptyDay: 'На этот день пока ничего не запланировано.', addLessons: 'Добавить уроки', tagline: 'Твоё расписание. Твой ритм.',
     settings: 'НАСТРОЙКА', editorTitle: 'Моё расписание', close: 'Закрыть', languageLabel: 'Язык', weekdayLabel: 'День недели',
     timeHeading: 'Время · кабинет', addLesson: 'Добавить урок', resetExample: 'Вернуть исходное расписание', save: 'Сохранить',
@@ -21,15 +23,18 @@ const TEXT = {
     connectionOnline: 'Можно без сети', connectionOffline: 'Офлайн готов', offlineUnavailable: 'Офлайн-режим недоступен',
     overlap: 'Проверь время: уроки не должны пересекаться', saveFailed: 'Не удалось сохранить расписание на этом устройстве',
     saved: 'Расписание сохранено на устройстве', resetLoaded: 'Исходное расписание загружено. Нажми «Сохранить»', installed: 'Приложение установлено',
+    lessonStarted: 'Урок начался', breakStarted: 'Началась перемена', lessonsDone: 'Уроки на сегодня закончились',
+    reminderTitle: 'До урока 5 минут', reminderDetail: '{subject} · начало в {time}',
     days: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
     daysShort: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'],
     sample: ['Математика', 'Русский язык', 'Информатика', 'История', 'Английский язык', 'Физкультура', 'Биология'],
   },
   pl: {
     brand: 'przerwa', siteTitle: 'Przerwa — plan lekcji', description: 'Plan lekcji i odliczanie do dzwonka. Działa offline.',
-    home: 'Przerwa — strona główna', editSchedule: 'Edytuj plan lekcji', install: 'Zainstaluj aplikację',
+    home: 'Przerwa — strona główna', editSchedule: 'Edytuj plan lekcji', install: 'Zainstaluj aplikację', infoLink: 'Więcej informacji o lekcjach',
     todayLabel: 'TWÓJ PLAN NA DZIŚ', anotherDay: 'PLAN NA WYBRANY DZIEŃ', pageTitle: 'Plan lekcji',
     dashboardLabel: 'Bieżąca lekcja i plan', countdownLabel: 'Pozostały czas', dayPlan: 'PLAN DNIA', lessonsHeading: 'Lekcje', change: 'Edytuj',
+    completionSummary: 'Zrealizowano {done} z {total}', moreLessons: 'Jeszcze {count} lekcji · do {end}', showLess: 'Pokaż mniej',
     emptyDay: 'Na ten dzień nie zaplanowano jeszcze lekcji.', addLessons: 'Dodaj lekcje', tagline: 'Twój plan. Twój rytm.',
     settings: 'USTAWIENIA', editorTitle: 'Mój plan lekcji', close: 'Zamknij', languageLabel: 'Język', weekdayLabel: 'Dzień tygodnia',
     timeHeading: 'Godziny · sala', addLesson: 'Dodaj lekcję', resetExample: 'Przywróć plan początkowy', save: 'Zapisz',
@@ -45,6 +50,8 @@ const TEXT = {
     connectionOnline: 'Działa offline', connectionOffline: 'Gotowe offline', offlineUnavailable: 'Tryb offline niedostępny',
     overlap: 'Sprawdź godziny: lekcje nie mogą się nakładać', saveFailed: 'Nie udało się zapisać planu na tym urządzeniu',
     saved: 'Plan zapisany na urządzeniu', resetLoaded: 'Plan początkowy wczytany. Kliknij „Zapisz”', installed: 'Aplikacja zainstalowana',
+    lessonStarted: 'Lekcja się zaczęła', breakStarted: 'Zaczęła się przerwa', lessonsDone: 'Koniec lekcji na dziś',
+    reminderTitle: 'Lekcja za 5 minut', reminderDetail: '{subject} · początek o {time}',
     days: ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'],
     daysShort: ['PON', 'WT', 'ŚR', 'CZW', 'PT', 'SOB'],
     sample: ['Matematyka', 'Język polski', 'Informatyka', 'Historia', 'Język angielski', 'Wychowanie fizyczne', 'Biologia'],
@@ -53,9 +60,10 @@ const TEXT = {
 
 function loadLanguage() {
   try {
-    return localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'pl' ? 'pl' : 'ru';
+    const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    return savedLanguage === 'ru' ? 'ru' : 'pl';
   } catch {
-    return 'ru';
+    return 'pl';
   }
 }
 
@@ -122,14 +130,21 @@ function makeDefaultSchedule() {
 }
 
 function loadSchedule() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && typeof saved === 'object') {
-      return Object.fromEntries(TEXT.ru.days.map((_, index) => [String(index), Array.isArray(saved[index])
+  for (const key of [STORAGE_KEY, ...LEGACY_STORAGE_KEYS]) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (!saved || typeof saved !== 'object' || !TEXT.ru.days.some((_, index) => Array.isArray(saved[index]))) continue;
+      const migrated = Object.fromEntries(TEXT.ru.days.map((_, index) => [String(index), Array.isArray(saved[index])
         ? saved[index].map((lesson) => ({ ...lesson, room: lesson.room || '', cancelled: Boolean(lesson.cancelled) }))
         : []]));
-    }
-  } catch { /* Use the sample schedule if stored data is unreadable. */ }
+      if (key !== STORAGE_KEY) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        } catch { /* Keep the original schedule available if storage is full. */ }
+      }
+      return migrated;
+    } catch { /* Try the next known key before using the starter schedule. */ }
+  }
   return makeDefaultSchedule();
 }
 
@@ -140,6 +155,9 @@ let editorDay = selectedDay;
 let editorDraft = null;
 let toastTimeout;
 let renderedLessonState = '';
+let lastNotifiedTimerState = null;
+let showAllLessons = false;
+const notifiedReminders = new Set();
 
 const elements = {
   brandName: document.querySelector('#brand-name'),
@@ -149,6 +167,7 @@ const elements = {
   todayLabel: document.querySelector('#today-label'),
   scheduleDayName: document.querySelector('#schedule-day-name'),
   lessonList: document.querySelector('#lesson-list'),
+  moreLessonsButton: document.querySelector('#more-lessons-button'),
   emptyState: document.querySelector('#empty-state'),
   lessonCounter: document.querySelector('#lesson-counter'),
   timerState: document.querySelector('#timer-state'),
@@ -160,15 +179,23 @@ const elements = {
   progressBar: document.querySelector('#progress-bar'),
   progressStart: document.querySelector('#progress-start'),
   progressEnd: document.querySelector('#progress-end'),
+  timerPanel: document.querySelector('#timer-panel'),
+  timerFooter: document.querySelector('.timer-footer'),
+  completionSummary: document.querySelector('#completion-summary'),
+  completionLabel: document.querySelector('#completion-label'),
+  completionSegments: document.querySelector('#completion-segments'),
   clockLabel: document.querySelector('#clock-label'),
   dialog: document.querySelector('#editor-dialog'),
   editorDay: document.querySelector('#editor-day'),
   editorRows: document.querySelector('#editor-rows'),
   languageOptions: [...document.querySelectorAll('[data-language]')],
   installButton: document.querySelector('#install-button'),
+  infoLink: document.querySelector('#lesson-info-link'),
   connection: document.querySelector('.connection'),
   connectionLabel: document.querySelector('#connection-label'),
   toast: document.querySelector('#toast'),
+  islandTitle: document.querySelector('#island-title'),
+  islandDetail: document.querySelector('#island-detail'),
 };
 
 function applyLanguage() {
@@ -184,6 +211,8 @@ function applyLanguage() {
   document.querySelector('.close-button').setAttribute('aria-label', t('close'));
   elements.installButton.setAttribute('aria-label', t('install'));
   elements.installButton.title = t('install');
+  elements.infoLink.setAttribute('aria-label', t('infoLink'));
+  elements.infoLink.title = t('infoLink');
   elements.dayTabs.setAttribute('aria-label', t('weekdayLabel'));
   elements.languageOptions.forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
@@ -226,7 +255,10 @@ function sortedLessons(dayIndex = selectedDay) {
 
 function renderDate() {
   const today = new Date();
-  elements.dateLabel.textContent = today.toLocaleDateString(language === 'pl' ? 'pl-PL' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  const selectedDate = dateForWeekday(selectedDay);
+  const locale = language === 'pl' ? 'pl-PL' : 'ru-RU';
+  const dateText = selectedDate.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  elements.dateLabel.textContent = `${dateText.charAt(0).toLocaleUpperCase(locale)}${dateText.slice(1)}`;
   elements.todayLabel.textContent = t(selectedDay === (today.getDay() + 6) % 7 ? 'today' : 'selectedDay');
 }
 
@@ -236,11 +268,18 @@ function renderTabs() {
     const button = document.createElement('button');
     button.className = 'day-tab';
     button.type = 'button';
-    button.textContent = DAY_SHORT[index];
-    button.setAttribute('aria-label', day);
+    const weekday = document.createElement('span');
+    weekday.className = 'day-label';
+    weekday.textContent = DAY_SHORT[index];
+    const date = document.createElement('span');
+    date.className = 'day-date';
+    date.textContent = String(dateForWeekday(index).getDate());
+    button.append(weekday, date);
+    button.setAttribute('aria-label', `${day}, ${date.textContent}`);
     button.setAttribute('aria-pressed', String(index === selectedDay));
     button.addEventListener('click', () => {
       selectedDay = index;
+      showAllLessons = false;
       renderAll();
     });
     elements.dayTabs.append(button);
@@ -271,6 +310,11 @@ function updateTimer() {
   elements.scheduleDayName.textContent = DAY_NAMES[selectedDay].toLocaleLowerCase(language === 'pl' ? 'pl-PL' : 'ru-RU');
   elements.lessonCounter.textContent = lessons.length ? `${String(Math.max(0, status.index ?? 0) + 1).padStart(2, '0')} / ${String(lessons.length).padStart(2, '0')}` : '';
   elements.progressTrack.hidden = true;
+  elements.timerFooter.hidden = true;
+  elements.completionSummary.hidden = status.type !== 'done';
+  elements.timerPanel.classList.toggle('is-done', status.type === 'done');
+  elements.timerPanel.classList.toggle('is-active-lesson', status.type === 'lesson');
+  elements.timerPanel.classList.toggle('is-break', status.type === 'break' || status.type === 'before');
   elements.progressBar.style.width = '0%';
 
   if (status.type === 'lesson') {
@@ -287,6 +331,7 @@ function updateTimer() {
     elements.timerMeta.textContent = `${t('lessonNumber', { number: status.index + 1 })}${status.lesson.room ? ` · ${status.lesson.room}` : ''}`;
     elements.countdown.textContent = formatRemaining(remaining);
     elements.progressTrack.hidden = false;
+    elements.timerFooter.hidden = false;
     elements.progressBar.style.width = `${Math.min(100, total ? (elapsed / total) * 100 : 0)}%`;
     elements.progressStart.textContent = status.lesson.start;
     elements.progressEnd.textContent = status.lesson.end;
@@ -307,6 +352,16 @@ function updateTimer() {
     elements.timerTitle.textContent = t('free');
     elements.timerMeta.textContent = t('lastEnded', { time: status.lesson.end });
     elements.countdown.textContent = '✓';
+    elements.completionLabel.textContent = t('completionSummary', { done: lessons.length, total: lessons.length });
+    if (elements.completionSegments.childElementCount !== lessons.length) {
+      elements.completionSegments.replaceChildren();
+      lessons.forEach(() => {
+        const segment = document.createElement('span');
+        segment.className = 'is-complete';
+        elements.completionSegments.append(segment);
+      });
+      elements.completionSegments.style.gridTemplateColumns = `repeat(${lessons.length}, minmax(0, 1fr))`;
+    }
   } else {
     elements.timerState.textContent = t('quiet');
     elements.timerCaption.textContent = t('noLessons');
@@ -334,10 +389,12 @@ function renderLessons() {
   elements.lessonList.replaceChildren();
   elements.emptyState.hidden = allLessons.length > 0;
   elements.lessonList.hidden = allLessons.length === 0;
-  allLessons.forEach((lesson, index) => {
+  const visibleCount = showAllLessons ? allLessons.length : Math.min(5, allLessons.length);
+  allLessons.slice(0, visibleCount).forEach((lesson, index) => {
     const row = document.createElement('div');
+    row.style.setProperty('--row-order', String(index));
     const activeIndex = lessons.indexOf(lesson);
-    row.className = `lesson-row${lesson.cancelled ? ' is-cancelled' : ''}${status.type === 'lesson' && status.lesson === lesson ? ' is-current' : ''}`;
+    row.className = `lesson-row lesson-accent-${index % 5}${lesson.cancelled ? ' is-cancelled' : ''}${status.type === 'lesson' && status.lesson === lesson ? ' is-current' : ''}`;
     const time = document.createElement('span');
     time.className = 'lesson-time';
     time.textContent = lesson.start;
@@ -350,11 +407,19 @@ function renderLessons() {
     const number = document.createElement('span');
     number.className = 'lesson-index';
     number.textContent = String(index + 1).padStart(2, '0');
+    const card = document.createElement('div');
+    card.className = 'lesson-card';
     if (lesson.cancelled) row.setAttribute('aria-label', `${lesson.subject}, ${t('cancelled')}`);
     else if (activeIndex >= 0) row.dataset.activeLesson = String(activeIndex + 1);
-    row.append(time, name, room, number);
+    card.append(name, room, number);
+    row.append(time, card);
     elements.lessonList.append(row);
   });
+  const remainingCount = allLessons.length - visibleCount;
+  elements.moreLessonsButton.hidden = allLessons.length <= 5;
+  elements.moreLessonsButton.textContent = showAllLessons
+    ? t('showLess')
+    : t('moreLessons', { count: remainingCount, end: allLessons.at(-1)?.end || '' });
 }
 
 function renderAll() {
@@ -459,11 +524,47 @@ function renderEditorRows() {
   labelEditorRows();
 }
 
-function showToast(message) {
-  elements.toast.textContent = message;
+function showToast(message, detail = '') {
+  elements.islandTitle.textContent = message;
+  elements.islandDetail.textContent = detail;
+  elements.islandDetail.hidden = !detail;
+  elements.toast.classList.remove('is-idle');
   elements.toast.classList.add('is-visible');
   clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => elements.toast.classList.remove('is-visible'), 2200);
+  toastTimeout = setTimeout(() => {
+    elements.toast.classList.remove('is-visible');
+    elements.toast.classList.add('is-idle');
+  }, 3900);
+}
+
+function updateLessonNotifications() {
+  const now = new Date();
+  const todayIndex = (now.getDay() + 6) % 7;
+  if (selectedDay !== todayIndex) return;
+
+  const lessons = sortedLessons(todayIndex).filter((lesson) => !lesson.cancelled);
+  const status = getDayStatus(lessons, now);
+  const stateKey = `${status.type}:${status.index ?? ''}`;
+  if (lastNotifiedTimerState !== null && lastNotifiedTimerState !== stateKey) {
+    if (status.type === 'lesson') {
+      showToast(t('lessonStarted'), `${status.lesson.subject} · ${status.lesson.start}–${status.lesson.end}`);
+    } else if (status.type === 'break') {
+      showToast(t('breakStarted'), t('next', { subject: status.lesson.subject, time: status.lesson.start }));
+    } else if (status.type === 'done') {
+      showToast(t('lessonsDone'));
+    }
+  }
+  lastNotifiedTimerState = stateKey;
+
+  if (status.type !== 'break' && status.type !== 'before') return;
+  const lessonDate = new Date(now);
+  lessonDate.setHours(Math.floor(status.start / 60), status.start % 60, 0, 0);
+  const remaining = lessonDate.getTime() - now.getTime();
+  const reminderKey = `${now.toDateString()}:${status.lesson.start}`;
+  if (remaining <= 5 * 60_000 && remaining > 4 * 60_000 && !notifiedReminders.has(reminderKey)) {
+    notifiedReminders.add(reminderKey);
+    showToast(t('reminderTitle'), t('reminderDetail', { subject: status.lesson.subject, time: status.lesson.start }));
+  }
 }
 
 function saveEditor() {
@@ -524,6 +625,10 @@ document.querySelector('#reset-button').addEventListener('click', () => {
   renderEditorRows();
   showToast(t('resetLoaded'));
 });
+elements.moreLessonsButton.addEventListener('click', () => {
+  showAllLessons = !showAllLessons;
+  renderLessons();
+});
 
 function updateConnection() {
   const online = navigator.onLine;
@@ -549,12 +654,20 @@ window.addEventListener('online', updateConnection);
 window.addEventListener('offline', updateConnection);
 
 applyLanguage();
+updateLessonNotifications();
 setInterval(() => {
   updateTimer();
-  const status = getDayStatus(sortedLessons(), new Date());
+  const status = getDayStatus(sortedLessons().filter((lesson) => !lesson.cancelled), new Date());
   const lessonState = `${selectedDay}:${status.type}:${status.index ?? ''}`;
   if (lessonState !== renderedLessonState) renderLessons();
+  updateLessonNotifications();
 }, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    updateTimer();
+    updateLessonNotifications();
+  }
+});
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {
