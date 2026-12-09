@@ -1,0 +1,21 @@
+{
+  "id": ".",
+  "name": "Перемена — расписание уроков",
+  "short_name": "Перемена",
+  "description": "Расписание уроков и таймер до звонка. Работает офлайн.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f3ed",
+  "theme_color": "#f4f3ed",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

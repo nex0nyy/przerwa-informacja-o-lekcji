@@ -1,0 +1,563 @@
+const STORAGE_KEY = 'peremena-schedule-v2';
+const LANGUAGE_STORAGE_KEY = 'peremena-language-v1';
+const TEXT = {
+  ru: {
+    brand: 'перемена', siteTitle: 'Перемена — расписание', description: 'Твоё расписание уроков и таймер до звонка. Работает офлайн.',
+    home: 'Перемена — главная', editSchedule: 'Изменить расписание', install: 'Установить приложение',
+    todayLabel: 'ТВОЙ ШКОЛЬНЫЙ ДЕНЬ', anotherDay: 'РАСПИСАНИЕ НА ДЕНЬ', pageTitle: 'Расписание',
+    dashboardLabel: 'Текущий урок и расписание', countdownLabel: 'Осталось времени', dayPlan: 'ПЛАН НА ДЕНЬ', lessonsHeading: 'Уроки', change: 'Изменить',
+    emptyDay: 'На этот день пока ничего не запланировано.', addLessons: 'Добавить уроки', tagline: 'Твоё расписание. Твой ритм.',
+    settings: 'НАСТРОЙКА', editorTitle: 'Моё расписание', close: 'Закрыть', languageLabel: 'Язык', weekdayLabel: 'День недели',
+    timeHeading: 'Время · кабинет', addLesson: 'Добавить урок', resetExample: 'Вернуть исходное расписание', save: 'Сохранить',
+    subject: 'Предмет', room: 'Кабинет · преподаватель', start: 'Начало', end: 'Конец', cancelled: 'Урок отменён',
+    removeLesson: 'Удалить урок {number}', subjectNumber: 'Предмет, урок {number}',
+    startNumber: 'Начало урока {number}', endNumber: 'Конец урока {number}', roomNumber: 'Кабинет, урок {number}',
+    today: 'ТВОЙ ШКОЛЬНЫЙ ДЕНЬ', selectedDay: 'РАСПИСАНИЕ НА ДЕНЬ', lessonNow: 'ИДЁТ УРОК',
+    lessonRemaining: 'До конца урока', lessonNumber: 'Урок {number}', breakNow: 'ПЕРЕМЕНА',
+    breakRemaining: 'До следующего урока', breakTitle: 'Можно выдохнуть', next: 'Дальше · {subject} в {time}',
+    beforeStart: 'ДО НАЧАЛА', firstBell: 'До первого звонка', startsAt: 'Начало в {time}',
+    done: 'УРОКИ ЗАКОНЧИЛИСЬ', doneCaption: 'На сегодня всё', free: 'Свободен!', lastEnded: 'Последний урок закончился в {time}',
+    quiet: 'ТИШИНА', noLessons: 'День без уроков', addIfNeeded: 'Добавь занятия, если они появятся',
+    connectionOnline: 'Можно без сети', connectionOffline: 'Офлайн готов', offlineUnavailable: 'Офлайн-режим недоступен',
+    overlap: 'Проверь время: уроки не должны пересекаться', saveFailed: 'Не удалось сохранить расписание на этом устройстве',
+    saved: 'Расписание сохранено на устройстве', resetLoaded: 'Исходное расписание загружено. Нажми «Сохранить»', installed: 'Приложение установлено',
+    days: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
+    daysShort: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'],
+    sample: ['Математика', 'Русский язык', 'Информатика', 'История', 'Английский язык', 'Физкультура', 'Биология'],
+  },
+  pl: {
+    brand: 'przerwa', siteTitle: 'Przerwa — plan lekcji', description: 'Plan lekcji i odliczanie do dzwonka. Działa offline.',
+    home: 'Przerwa — strona główna', editSchedule: 'Edytuj plan lekcji', install: 'Zainstaluj aplikację',
+    todayLabel: 'TWÓJ PLAN NA DZIŚ', anotherDay: 'PLAN NA WYBRANY DZIEŃ', pageTitle: 'Plan lekcji',
+    dashboardLabel: 'Bieżąca lekcja i plan', countdownLabel: 'Pozostały czas', dayPlan: 'PLAN DNIA', lessonsHeading: 'Lekcje', change: 'Edytuj',
+    emptyDay: 'Na ten dzień nie zaplanowano jeszcze lekcji.', addLessons: 'Dodaj lekcje', tagline: 'Twój plan. Twój rytm.',
+    settings: 'USTAWIENIA', editorTitle: 'Mój plan lekcji', close: 'Zamknij', languageLabel: 'Język', weekdayLabel: 'Dzień tygodnia',
+    timeHeading: 'Godziny · sala', addLesson: 'Dodaj lekcję', resetExample: 'Przywróć plan początkowy', save: 'Zapisz',
+    subject: 'Przedmiot', room: 'Sala · nauczyciel', start: 'Początek', end: 'Koniec', cancelled: 'Lekcja odwołana',
+    removeLesson: 'Usuń lekcję {number}', subjectNumber: 'Przedmiot, lekcja {number}',
+    startNumber: 'Początek lekcji {number}', endNumber: 'Koniec lekcji {number}', roomNumber: 'Sala, lekcja {number}',
+    today: 'TWÓJ PLAN NA DZIŚ', selectedDay: 'PLAN NA WYBRANY DZIEŃ', lessonNow: 'LEKCJA TRWA',
+    lessonRemaining: 'Do końca lekcji', lessonNumber: 'Lekcja {number}', breakNow: 'PRZERWA',
+    breakRemaining: 'Do następnej lekcji', breakTitle: 'Chwila oddechu', next: 'Następnie · {subject} o {time}',
+    beforeStart: 'PRZED LEKCJAMI', firstBell: 'Do pierwszego dzwonka', startsAt: 'Początek o {time}',
+    done: 'KONIEC LEKCJI', doneCaption: 'Na dziś koniec', free: 'Wolne!', lastEnded: 'Ostatnia lekcja skończyła się o {time}',
+    quiet: 'PUSTY PLAN', noLessons: 'Dzień bez lekcji', addIfNeeded: 'Dodaj zajęcia, jeśli się pojawią',
+    connectionOnline: 'Działa offline', connectionOffline: 'Gotowe offline', offlineUnavailable: 'Tryb offline niedostępny',
+    overlap: 'Sprawdź godziny: lekcje nie mogą się nakładać', saveFailed: 'Nie udało się zapisać planu na tym urządzeniu',
+    saved: 'Plan zapisany na urządzeniu', resetLoaded: 'Plan początkowy wczytany. Kliknij „Zapisz”', installed: 'Aplikacja zainstalowana',
+    days: ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'],
+    daysShort: ['PON', 'WT', 'ŚR', 'CZW', 'PT', 'SOB'],
+    sample: ['Matematyka', 'Język polski', 'Informatyka', 'Historia', 'Język angielski', 'Wychowanie fizyczne', 'Biologia'],
+  },
+};
+
+function loadLanguage() {
+  try {
+    return localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'pl' ? 'pl' : 'ru';
+  } catch {
+    return 'ru';
+  }
+}
+
+let language = loadLanguage();
+let DAY_NAMES = TEXT[language].days;
+let DAY_SHORT = TEXT[language].daysShort;
+
+function t(key, values = {}) {
+  return (TEXT[language][key] || key).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
+}
+
+function makeDefaultSchedule() {
+  const dayLessons = [
+    [
+      ['08:15', '09:00', 'Język polski', '204 · Cieślak Katarzyna'],
+      ['09:10', '09:55', 'urządzenia techniki komputerowej', 'in1 · Kys Jakub'],
+      ['10:05', '10:50', 'administrowanie systemami operacyjnymi [er]', 'in2 · Prusisz Marcin'],
+      ['11:05', '11:50', 'administrowanie systemami operacyjnymi [er]', 'in2 · Prusisz Marcin'],
+      ['12:00', '12:45', 'eksploatacja urządzeń techniki komputerowej [er]', 'in1 · Kys Jakub'],
+      ['12:55', '13:40', 'eksploatacja urządzeń techniki komputerowej [er]', 'in1 · Kys Jakub'],
+      ['13:55', '14:40', 'bezpieczeństwo i higiena pracy', '204 · Banat Dariusz'],
+      ['14:50', '15:35', 'Wychowanie fizyczne ICH', 'sg1 · Wójtowicz Aleksander'],
+    ],
+    [
+      ['08:15', '09:00', 'Biznes i zarządzanie', '202 · Błoch Marta'],
+      ['09:10', '09:55', 'Fizyka', '113 · Banat Dariusz'],
+      ['10:05', '10:50', 'Matematyka', '205 · Jakubowska Joanna'],
+      ['11:05', '11:50', 'Historia', '201 · Błoch Agnieszka'],
+      ['12:00', '12:45', 'Język polski', '204 · Cieślak Katarzyna'],
+      ['12:55', '13:40', 'Język polski', '204 · Cieślak Katarzyna'],
+      ['13:55', '14:40', 'Geografia', '115 · Ludwiśniak Joanna'],
+    ],
+    [
+      ['08:15', '09:00', 'urządzenia techniki komputerowej', 'in1 · Kys Jakub'],
+      ['09:10', '09:55', 'Matematyka', '205 · Jakubowska Joanna'],
+      ['10:05', '10:50', 'urządzenia techniki komputerowej', 'in1 · Kys Jakub'],
+      ['11:05', '11:50', 'Filozofia', '212 · Błoch Agnieszka'],
+      ['12:00', '12:45', 'Zajęcia z wychowawcą', '212 · Błoch Agnieszka'],
+      ['12:55', '13:40', 'systemy operacyjne', 'in2 · Prusisz Marcin'],
+      ['13:55', '14:40', 'Biologia', '217 · Chemerys Svitlana'],
+    ],
+    [
+      ['08:15', '09:00', 'Informatyka gier', 'in2 · Prusisz Marcin'],
+      ['09:10', '09:55', 'Informatyka gier', 'in2 · Prusisz Marcin'],
+      ['10:05', '10:50', 'Chemia', '212 · Matusiak Eliza'],
+      ['11:05', '11:50', 'Edukacja dla bezpieczeństwa', '202 · Błoch Marta'],
+      ['12:00', '12:45', 'Matematyka', '205 · Jakubowska Joanna'],
+      ['12:55', '13:40', 'rysunek techniczny', 'w3 · Banat Dariusz'],
+    ],
+    [
+      ['08:15', '09:00', 'Język angielski [g1]', '210 · Hans Marta'],
+      ['09:10', '09:55', 'Język angielski [g1]', '210 · Hans Marta'],
+      ['10:05', '10:50', 'systemy operacyjne', 'in2 · Prusisz Marcin'],
+      ['11:05', '11:50', 'Wychowanie fizyczne ICH', 'Wójtowicz Aleksander'],
+      ['12:00', '12:45', 'Wychowanie fizyczne ICH', 'Wójtowicz Aleksander'],
+      ['12:55', '13:40', 'Język niemiecki Niem', '103 · Długosz Iwona'],
+      ['13:55', '14:40', 'Język niemiecki Niem', '103 · Długosz Iwona'],
+    ],
+  ];
+
+  return Object.fromEntries(TEXT.ru.days.map((_, dayIndex) => [
+    String(dayIndex), (dayLessons[dayIndex] || []).map(([start, end, subject, room]) => ({ start, end, subject, room, cancelled: false })),
+  ]));
+}
+
+function loadSchedule() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved === 'object') {
+      return Object.fromEntries(TEXT.ru.days.map((_, index) => [String(index), Array.isArray(saved[index])
+        ? saved[index].map((lesson) => ({ ...lesson, room: lesson.room || '', cancelled: Boolean(lesson.cancelled) }))
+        : []]));
+    }
+  } catch { /* Use the sample schedule if stored data is unreadable. */ }
+  return makeDefaultSchedule();
+}
+
+let schedule = loadSchedule();
+const currentWeekday = (new Date().getDay() + 6) % 7;
+let selectedDay = currentWeekday < 6 ? currentWeekday : 0;
+let editorDay = selectedDay;
+let editorDraft = null;
+let toastTimeout;
+let renderedLessonState = '';
+
+const elements = {
+  brandName: document.querySelector('#brand-name'),
+  description: document.querySelector('meta[name="description"]'),
+  dayTabs: document.querySelector('#day-tabs'),
+  dateLabel: document.querySelector('#date-label'),
+  todayLabel: document.querySelector('#today-label'),
+  scheduleDayName: document.querySelector('#schedule-day-name'),
+  lessonList: document.querySelector('#lesson-list'),
+  emptyState: document.querySelector('#empty-state'),
+  lessonCounter: document.querySelector('#lesson-counter'),
+  timerState: document.querySelector('#timer-state'),
+  timerCaption: document.querySelector('#timer-caption'),
+  timerTitle: document.querySelector('#timer-title'),
+  timerMeta: document.querySelector('#timer-meta'),
+  countdown: document.querySelector('#countdown'),
+  progressTrack: document.querySelector('#progress-track'),
+  progressBar: document.querySelector('#progress-bar'),
+  progressStart: document.querySelector('#progress-start'),
+  progressEnd: document.querySelector('#progress-end'),
+  clockLabel: document.querySelector('#clock-label'),
+  dialog: document.querySelector('#editor-dialog'),
+  editorDay: document.querySelector('#editor-day'),
+  editorRows: document.querySelector('#editor-rows'),
+  languageOptions: [...document.querySelectorAll('[data-language]')],
+  installButton: document.querySelector('#install-button'),
+  connection: document.querySelector('.connection'),
+  connectionLabel: document.querySelector('#connection-label'),
+  toast: document.querySelector('#toast'),
+};
+
+function applyLanguage() {
+  DAY_NAMES = TEXT[language].days;
+  DAY_SHORT = TEXT[language].daysShort;
+  document.documentElement.lang = language;
+  document.title = t('siteTitle');
+  elements.description.content = t('description');
+  elements.brandName.firstChild.textContent = t('brand');
+  elements.brandName.parentElement.setAttribute('aria-label', t('home'));
+  document.querySelector('#edit-button').setAttribute('aria-label', t('editSchedule'));
+  document.querySelector('#edit-button').title = t('editSchedule');
+  document.querySelector('.close-button').setAttribute('aria-label', t('close'));
+  elements.installButton.setAttribute('aria-label', t('install'));
+  elements.installButton.title = t('install');
+  elements.dayTabs.setAttribute('aria-label', t('weekdayLabel'));
+  elements.languageOptions.forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.language === language));
+  });
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach((element) => {
+    element.setAttribute('aria-label', t(element.dataset.i18nAria));
+  });
+  if (elements.editorDay.options.length) renderEditorDayOptions();
+  if (elements.editorRows.children.length) labelEditorRows();
+  renderAll();
+  updateConnection();
+}
+
+function dateForWeekday(index) {
+  const today = new Date();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  monday.setHours(12, 0, 0, 0);
+  monday.setDate(monday.getDate() + index);
+  return monday;
+}
+
+function formatTime(date) {
+  return date.toLocaleTimeString(language === 'pl' ? 'pl-PL' : 'ru-RU', { hour: '2-digit', minute: '2-digit' });
+}
+
+function toMinutes(value) {
+  const [hours, minutes] = String(value || '').split(':').map(Number);
+  return (hours || 0) * 60 + (minutes || 0);
+}
+
+function sortedLessons(dayIndex = selectedDay) {
+  return [...(schedule[String(dayIndex)] || [])]
+    .filter((lesson) => lesson && lesson.start && lesson.end && lesson.subject)
+    .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+}
+
+function renderDate() {
+  const today = new Date();
+  elements.dateLabel.textContent = today.toLocaleDateString(language === 'pl' ? 'pl-PL' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  elements.todayLabel.textContent = t(selectedDay === (today.getDay() + 6) % 7 ? 'today' : 'selectedDay');
+}
+
+function renderTabs() {
+  elements.dayTabs.replaceChildren();
+  DAY_NAMES.forEach((day, index) => {
+    const button = document.createElement('button');
+    button.className = 'day-tab';
+    button.type = 'button';
+    button.textContent = DAY_SHORT[index];
+    button.setAttribute('aria-label', day);
+    button.setAttribute('aria-pressed', String(index === selectedDay));
+    button.addEventListener('click', () => {
+      selectedDay = index;
+      renderAll();
+    });
+    elements.dayTabs.append(button);
+  });
+}
+
+function getDayStatus(lessons, now) {
+  const minute = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  for (let index = 0; index < lessons.length; index += 1) {
+    const lesson = lessons[index];
+    const start = toMinutes(lesson.start);
+    const end = toMinutes(lesson.end);
+    if (minute >= start && minute < end) return { type: 'lesson', lesson, index, start, end };
+    if (minute < start) {
+      return index === 0
+        ? { type: 'before', lesson, index, start, end }
+        : { type: 'break', lesson, index, start, end, previous: lessons[index - 1] };
+    }
+  }
+  return lessons.length ? { type: 'done', lesson: lessons.at(-1), index: lessons.length - 1 } : { type: 'empty' };
+}
+
+function updateTimer() {
+  const lessons = sortedLessons().filter((lesson) => !lesson.cancelled);
+  const now = new Date();
+  const status = getDayStatus(lessons, now);
+  elements.clockLabel.textContent = formatTime(now);
+  elements.scheduleDayName.textContent = DAY_NAMES[selectedDay].toLocaleLowerCase(language === 'pl' ? 'pl-PL' : 'ru-RU');
+  elements.lessonCounter.textContent = lessons.length ? `${String(Math.max(0, status.index ?? 0) + 1).padStart(2, '0')} / ${String(lessons.length).padStart(2, '0')}` : '';
+  elements.progressTrack.hidden = true;
+  elements.progressBar.style.width = '0%';
+
+  if (status.type === 'lesson') {
+    const end = new Date(now);
+    end.setHours(Math.floor(status.end / 60), status.end % 60, 0, 0);
+    const start = new Date(now);
+    start.setHours(Math.floor(status.start / 60), status.start % 60, 0, 0);
+    const total = end - start;
+    const remaining = Math.max(0, end - now);
+    const elapsed = Math.max(0, now - start);
+    elements.timerState.textContent = t('lessonNow');
+    elements.timerCaption.textContent = t('lessonRemaining');
+    elements.timerTitle.textContent = status.lesson.subject;
+    elements.timerMeta.textContent = `${t('lessonNumber', { number: status.index + 1 })}${status.lesson.room ? ` · ${status.lesson.room}` : ''}`;
+    elements.countdown.textContent = formatRemaining(remaining);
+    elements.progressTrack.hidden = false;
+    elements.progressBar.style.width = `${Math.min(100, total ? (elapsed / total) * 100 : 0)}%`;
+    elements.progressStart.textContent = status.lesson.start;
+    elements.progressEnd.textContent = status.lesson.end;
+  } else if (status.type === 'break' || status.type === 'before') {
+    const target = new Date(now);
+    target.setHours(Math.floor(status.start / 60), status.start % 60, 0, 0);
+    const remaining = Math.max(0, target - now);
+    elements.timerState.textContent = t(status.type === 'break' ? 'breakNow' : 'beforeStart');
+    elements.timerCaption.textContent = t(status.type === 'break' ? 'breakRemaining' : 'firstBell');
+    elements.timerTitle.textContent = status.type === 'break' ? t('breakTitle') : status.lesson.subject;
+    elements.timerMeta.textContent = status.type === 'break'
+      ? t('next', { subject: status.lesson.subject, time: status.lesson.start })
+      : `${t('startsAt', { time: status.lesson.start })}${status.lesson.room ? ` · ${status.lesson.room}` : ''}`;
+    elements.countdown.textContent = formatRemaining(remaining);
+  } else if (status.type === 'done') {
+    elements.timerState.textContent = t('done');
+    elements.timerCaption.textContent = t('doneCaption');
+    elements.timerTitle.textContent = t('free');
+    elements.timerMeta.textContent = t('lastEnded', { time: status.lesson.end });
+    elements.countdown.textContent = '✓';
+  } else {
+    elements.timerState.textContent = t('quiet');
+    elements.timerCaption.textContent = t('noLessons');
+    elements.timerTitle.textContent = t('noLessons');
+    elements.timerMeta.textContent = t('addIfNeeded');
+    elements.countdown.textContent = '—';
+  }
+}
+
+function formatRemaining(milliseconds) {
+  const seconds = Math.floor(milliseconds / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const rest = seconds % 60;
+  return hours > 0
+    ? `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
+    : `${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
+}
+
+function renderLessons() {
+  const allLessons = sortedLessons();
+  const lessons = allLessons.filter((lesson) => !lesson.cancelled);
+  const status = getDayStatus(lessons, new Date());
+  renderedLessonState = `${selectedDay}:${status.type}:${status.index ?? ''}`;
+  elements.lessonList.replaceChildren();
+  elements.emptyState.hidden = allLessons.length > 0;
+  elements.lessonList.hidden = allLessons.length === 0;
+  allLessons.forEach((lesson, index) => {
+    const row = document.createElement('div');
+    const activeIndex = lessons.indexOf(lesson);
+    row.className = `lesson-row${lesson.cancelled ? ' is-cancelled' : ''}${status.type === 'lesson' && status.lesson === lesson ? ' is-current' : ''}`;
+    const time = document.createElement('span');
+    time.className = 'lesson-time';
+    time.textContent = lesson.start;
+    const name = document.createElement('span');
+    name.className = 'lesson-name';
+    name.textContent = lesson.subject;
+    const room = document.createElement('span');
+    room.className = 'lesson-room';
+    room.textContent = lesson.cancelled ? t('cancelled') : lesson.room || `${lesson.start}–${lesson.end}`;
+    const number = document.createElement('span');
+    number.className = 'lesson-index';
+    number.textContent = String(index + 1).padStart(2, '0');
+    if (lesson.cancelled) row.setAttribute('aria-label', `${lesson.subject}, ${t('cancelled')}`);
+    else if (activeIndex >= 0) row.dataset.activeLesson = String(activeIndex + 1);
+    row.append(time, name, room, number);
+    elements.lessonList.append(row);
+  });
+}
+
+function renderAll() {
+  renderDate();
+  renderTabs();
+  renderLessons();
+  updateTimer();
+}
+
+function renderEditorDayOptions() {
+  elements.editorDay.replaceChildren();
+  DAY_NAMES.forEach((day, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = day;
+    elements.editorDay.append(option);
+  });
+  elements.editorDay.value = String(editorDay);
+}
+
+function labelEditorRows() {
+  [...elements.editorRows.querySelectorAll('.editor-row')].forEach((row, index) => {
+    row.querySelector('[data-field="subject"]').placeholder = t('subject');
+    row.querySelector('[data-field="subject"]').setAttribute('aria-label', t('subjectNumber', { number: index + 1 }));
+    row.querySelector('[data-field="start"]').setAttribute('aria-label', t('startNumber', { number: index + 1 }));
+    row.querySelector('[data-field="end"]').setAttribute('aria-label', t('endNumber', { number: index + 1 }));
+    row.querySelector('[data-field="room"]').placeholder = t('room');
+    row.querySelector('[data-field="room"]').setAttribute('aria-label', t('roomNumber', { number: index + 1 }));
+    row.querySelector('.remove-lesson').setAttribute('aria-label', t('removeLesson', { number: index + 1 }));
+    row.querySelector('[data-i18n="cancelled"]').textContent = t('cancelled');
+  });
+}
+
+function readEditorRows() {
+  return [...elements.editorRows.querySelectorAll('.editor-row')].map((row) => ({
+    subject: row.querySelector('[data-field="subject"]').value.trim(),
+    start: row.querySelector('[data-field="start"]').value,
+    end: row.querySelector('[data-field="end"]').value,
+    room: row.querySelector('[data-field="room"]').value.trim(),
+    cancelled: row.querySelector('[data-field="cancelled"]').checked,
+  }));
+}
+
+function captureEditorRows() {
+  editorDraft[String(editorDay)] = readEditorRows();
+}
+
+function openEditor() {
+  editorDay = selectedDay;
+  editorDraft = JSON.parse(JSON.stringify(schedule));
+  renderEditorDayOptions();
+  renderEditorRows();
+  elements.dialog.showModal();
+}
+
+function renderEditorRows() {
+  elements.editorRows.replaceChildren();
+  (editorDraft[String(editorDay)] || []).forEach((lesson, index) => {
+    const row = document.createElement('div');
+    row.className = 'editor-row';
+    const subject = document.createElement('input');
+    subject.type = 'text';
+    subject.maxLength = 36;
+    subject.value = lesson.subject || '';
+    subject.dataset.field = 'subject';
+    const start = document.createElement('input');
+    start.type = 'time';
+    start.value = lesson.start || '08:30';
+    start.dataset.field = 'start';
+    const end = document.createElement('input');
+    end.type = 'time';
+    end.value = lesson.end || '09:15';
+    end.dataset.field = 'end';
+    const room = document.createElement('input');
+    room.type = 'text';
+    room.maxLength = 24;
+    room.value = lesson.room || '';
+    room.dataset.field = 'room';
+    const cancelledLabel = document.createElement('label');
+    cancelledLabel.className = 'cancelled-toggle';
+    const cancelled = document.createElement('input');
+    cancelled.type = 'checkbox';
+    cancelled.checked = Boolean(lesson.cancelled);
+    cancelled.dataset.field = 'cancelled';
+    const cancelledText = document.createElement('span');
+    cancelledText.dataset.i18n = 'cancelled';
+    cancelledText.textContent = t('cancelled');
+    cancelledLabel.append(cancelled, cancelledText);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove-lesson';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', t('removeLesson', { number: index + 1 }));
+    remove.addEventListener('click', () => {
+      captureEditorRows();
+      editorDraft[String(editorDay)].splice(index, 1);
+      renderEditorRows();
+    });
+    row.append(subject, start, end, room, cancelledLabel, remove);
+    elements.editorRows.append(row);
+  });
+  labelEditorRows();
+}
+
+function showToast(message) {
+  elements.toast.textContent = message;
+  elements.toast.classList.add('is-visible');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => elements.toast.classList.remove('is-visible'), 2200);
+}
+
+function saveEditor() {
+  captureEditorRows();
+  const cleanedSchedule = Object.fromEntries(TEXT.ru.days.map((_, dayIndex) => {
+    const lessons = (editorDraft[String(dayIndex)] || [])
+      .filter((lesson) => lesson.subject && lesson.start && lesson.end)
+      .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+    const activeLessons = lessons.filter((lesson) => !lesson.cancelled);
+    const hasInvalidRange = activeLessons.some((lesson, index) => toMinutes(lesson.end) <= toMinutes(lesson.start)
+      || (index > 0 && toMinutes(lesson.start) < toMinutes(activeLessons[index - 1].end)));
+    return [String(dayIndex), { lessons, hasInvalidRange }];
+  }));
+  const hasInvalidRange = Object.values(cleanedSchedule).some((day) => day.hasInvalidRange);
+  if (hasInvalidRange) {
+    showToast(t('overlap'));
+    return;
+  }
+  const nextSchedule = Object.fromEntries(Object.entries(cleanedSchedule).map(([day, value]) => [day, value.lessons]));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSchedule));
+  } catch {
+    showToast(t('saveFailed'));
+    return;
+  }
+  schedule = nextSchedule;
+  selectedDay = editorDay;
+  elements.dialog.close();
+  renderAll();
+  showToast(t('saved'));
+}
+
+elements.editorDay.addEventListener('change', () => {
+  captureEditorRows();
+  editorDay = Number(elements.editorDay.value);
+  renderEditorRows();
+});
+elements.languageOptions.forEach((button) => button.addEventListener('click', () => {
+  language = button.dataset.language;
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch { /* The selected language still applies for this session. */ }
+  applyLanguage();
+}));
+document.querySelector('#edit-button').addEventListener('click', openEditor);
+document.querySelector('#edit-button-secondary').addEventListener('click', openEditor);
+document.querySelector('#empty-edit-button').addEventListener('click', openEditor);
+document.querySelector('#add-lesson-button').addEventListener('click', () => {
+  captureEditorRows();
+  if (!Array.isArray(editorDraft[String(editorDay)])) editorDraft[String(editorDay)] = [];
+  editorDraft[String(editorDay)].push({ subject: '', start: '08:30', end: '09:15', room: '', cancelled: false });
+  renderEditorRows();
+  elements.editorRows.lastElementChild?.querySelector('[data-field="subject"]').focus();
+});
+document.querySelector('#save-button').addEventListener('click', saveEditor);
+document.querySelector('#reset-button').addEventListener('click', () => {
+  editorDraft = makeDefaultSchedule();
+  renderEditorRows();
+  showToast(t('resetLoaded'));
+});
+
+function updateConnection() {
+  const online = navigator.onLine;
+  elements.connection.classList.toggle('online', online);
+  elements.connectionLabel.textContent = t(online ? 'connectionOnline' : 'connectionOffline');
+}
+
+let installPrompt;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  elements.installButton.hidden = false;
+});
+elements.installButton.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  elements.installButton.hidden = true;
+});
+window.addEventListener('appinstalled', () => showToast(t('installed')));
+window.addEventListener('online', updateConnection);
+window.addEventListener('offline', updateConnection);
+
+applyLanguage();
+setInterval(() => {
+  updateTimer();
+  const status = getDayStatus(sortedLessons(), new Date());
+  const lessonState = `${selectedDay}:${status.type}:${status.index ?? ''}`;
+  if (lessonState !== renderedLessonState) renderLessons();
+}, 1000);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {
+    elements.connectionLabel.textContent = t('offlineUnavailable');
+  }));
+}
