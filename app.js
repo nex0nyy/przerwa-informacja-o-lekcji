@@ -51,7 +51,7 @@ const TEXT = {
     todayLabel: 'TWÓJ PLAN NA DZIŚ', anotherDay: 'PLAN NA WYBRANY DZIEŃ', pageTitle: 'Plan lekcji',
     dashboardLabel: 'Bieżąca lekcja i plan', countdownLabel: 'Pozostały czas', dayPlan: 'PLAN DNIA', lessonsHeading: 'Lekcje', change: 'Edytuj',
     completionSummary: 'Zrealizowano {done} z {total}', moreLessons: 'Jeszcze {count} lekcji · do {end}', showLess: 'Pokaż mniej',
-    emptyDay: 'Na ten dzień nie zaplanowano jeszcze lekcji.', addLessons: 'Dodaj lekcje', tagline: 'Twój plan. Twój rytm.',
+    emptyDay: 'Na ten dzień nie zaplanowano jeszcze lekcji.', addLessons: 'Dodaj lekcje', tagline: '© 2026 nex0nyy copyright reserved',
     settings: 'USTAWIENIA', editorTitle: 'Mój plan lekcji', close: 'Zamknij', languageLabel: 'Język', weekdayLabel: 'Dzień tygodnia',
     timeHeading: 'Godziny · sala', addLesson: 'Dodaj lekcję', resetExample: 'Przywróć plan początkowy', save: 'Zapisz',
     subject: 'Przedmiot', room: 'Sala · nauczyciel', start: 'Początek', end: 'Koniec', cancelled: 'Lekcja odwołana',
