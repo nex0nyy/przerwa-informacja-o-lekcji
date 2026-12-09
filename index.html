@@ -103,8 +103,8 @@
       <div class="editor-body">
         <label class="field-label" id="language-label" data-i18n="languageLabel">Język</label>
         <div class="language-switch" role="group" aria-labelledby="language-label">
-          <button class="language-option" type="button" data-language="pl" aria-pressed="true">🇵🇱 Polski</button>
-          <button class="language-option" type="button" data-language="ru" aria-pressed="false">🇷🇺 Russian</button>
+          <button class="language-option" type="button" data-language="pl" aria-pressed="true"><span aria-hidden="true">🇵🇱</span> <span data-language-name>Polski</span></button>
+          <button class="language-option" type="button" data-language="ru" aria-pressed="false"><span aria-hidden="true">🇷🇺</span> <span data-language-name>Russian</span></button>
         </div>
         <p class="field-label theme-label" data-i18n="themeLabel">Motyw</p>
         <div class="theme-picker" role="group" aria-label="Motyw" data-i18n-aria="themeLabel">
@@ -154,6 +154,7 @@
       <span class="island-icon" aria-hidden="true"><span></span></span>
       <span class="island-copy"><strong id="island-title"></strong><span id="island-detail"></span></span>
     </div>
+    <script src="custom.js" defer></script>
     <script src="app.js" defer></script>
   </body>
 </html>

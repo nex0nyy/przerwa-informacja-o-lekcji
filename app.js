@@ -85,12 +85,21 @@ const TEXT = {
   },
 };
 
+const CUSTOM_SETTINGS = window.PRZERWA_CUSTOM && typeof window.PRZERWA_CUSTOM === 'object'
+  ? window.PRZERWA_CUSTOM
+  : {};
+if (typeof CUSTOM_SETTINGS.footer === 'string') {
+  TEXT.ru.tagline = CUSTOM_SETTINGS.footer;
+  TEXT.pl.tagline = CUSTOM_SETTINGS.footer;
+}
+
 function loadLanguage() {
   try {
     const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    return savedLanguage === 'ru' ? 'ru' : 'pl';
+    if (savedLanguage === 'ru' || savedLanguage === 'pl') return savedLanguage;
+    return CUSTOM_SETTINGS.defaultLanguage === 'ru' ? 'ru' : 'pl';
   } catch {
-    return 'pl';
+    return CUSTOM_SETTINGS.defaultLanguage === 'ru' ? 'ru' : 'pl';
   }
 }
 
@@ -275,6 +284,9 @@ function applyLanguage() {
   elements.dayTabs.setAttribute('aria-label', t('weekdayLabel'));
   elements.languageOptions.forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
+    const languageName = button.querySelector('[data-language-name]');
+    if (languageName) languageName.textContent = CUSTOM_SETTINGS.languageNames?.[button.dataset.language]
+      || (button.dataset.language === 'ru' ? 'Русский' : 'Polski');
   });
   elements.notificationEnable.textContent = t('notificationEnable');
   elements.notificationLater.textContent = t('notificationLater');
