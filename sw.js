@@ -1,5 +1,5 @@
-const CACHE_NAME = 'przerwa-shell-v16';
-const APP_SHELL = ['./', './index.html', './styles.css', './custom.js', './app.js', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'przerwa-shell-v19';
+const APP_SHELL = ['./', './index.html', './styles.css?v=19', './custom.js', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));

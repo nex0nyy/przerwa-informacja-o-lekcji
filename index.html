@@ -7,7 +7,7 @@
     <meta name="description" content="Plan lekcji i odliczanie do dzwonka. Działa offline." />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=19" />
     <title>Przerwa — plan lekcji</title>
   </head>
   <body>
@@ -21,6 +21,24 @@
       <span style="--x: 32%; --y: 91%; --size: 3px; --duration: 46s; --delay: -5s"></span>
       <span style="--x: 78%; --y: 91%; --size: 5px; --duration: 36s; --delay: -19s"></span>
     </div>
+    <nav class="app-rail" aria-label="Nawigacja" data-i18n-aria="railNavigation">
+      <a class="rail-brand" href="#page-title" aria-label="Przerwa, в начало">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      </a>
+      <button class="rail-button is-active" type="button" data-rail-action="home" data-rail-label="home" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg>
+      </button>
+      <button class="rail-button" type="button" data-rail-action="days" data-rail-label="days">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 4h3m-3 3h7"/></svg>
+      </button>
+      <button class="rail-button" type="button" data-rail-action="schedule" data-rail-label="schedule">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/><path d="M2 20h20"/></svg>
+      </button>
+      <span class="rail-spacer"></span>
+      <button class="rail-button" type="button" data-rail-action="settings" data-rail-label="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9L16 20.5h-2.8l-.4-1.8a8 8 0 0 1-1.7-.5l-1.5 1-2-2 1-1.5a8 8 0 0 1-.5-1.7L6.3 13v-2.8l1.8-.4a8 8 0 0 1 .5-1.7l-1-1.5 2-2 1.5 1a8 8 0 0 1 1.7-.5l.4-1.8H16l.4 1.8a8 8 0 0 1 1.7.5l1.5-1 2 2-1 1.5a8 8 0 0 1 .5 1.7l1.8.4V13l-1.8.4a8 8 0 0 1-.5 1.6Z"/></svg>
+      </button>
+    </nav>
     <main class="app-shell">
       <header class="topbar">
         <a class="brand" href="#" aria-label="Przerwa — strona główna">

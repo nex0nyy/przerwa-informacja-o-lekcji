@@ -17,6 +17,7 @@ const TEXT = {
     emptyDay: 'На этот день пока ничего не запланировано.', addLessons: 'Добавить уроки', tagline: 'Твоё расписание. Твой ритм.',
     settings: 'НАСТРОЙКА', editorTitle: 'Моё расписание', close: 'Закрыть', languageLabel: 'Язык', weekdayLabel: 'День недели',
     showSaturday: 'Показывать субботу', showSunday: 'Показывать воскресенье',
+    railNavigation: 'Навигация', railHome: 'В начало', railDays: 'Дни недели', railSchedule: 'Список уроков', railSettings: 'Настройки расписания',
     timeHeading: 'Время · кабинет', addLesson: 'Добавить урок', resetExample: 'Вернуть исходное расписание', save: 'Сохранить',
     subject: 'Предмет', room: 'Кабинет · преподаватель', start: 'Начало', end: 'Конец', cancelled: 'Урок отменён',
     removeLesson: 'Удалить урок {number}', subjectNumber: 'Предмет, урок {number}',
@@ -56,6 +57,7 @@ const TEXT = {
     emptyDay: 'Na ten dzień nie zaplanowano jeszcze lekcji.', addLessons: 'Dodaj lekcje', tagline: '© 2026 nex0nyy copyright reserved',
     settings: 'USTAWIENIA', editorTitle: 'Mój plan lekcji', close: 'Zamknij', languageLabel: 'Język', weekdayLabel: 'Dzień tygodnia',
     showSaturday: 'Pokaż sobotę', showSunday: 'Pokaż niedzielę',
+    railNavigation: 'Nawigacja', railHome: 'Początek', railDays: 'Dni tygodnia', railSchedule: 'Lista lekcji', railSettings: 'Ustawienia planu',
     timeHeading: 'Godziny · sala', addLesson: 'Dodaj lekcję', resetExample: 'Przywróć plan początkowy', save: 'Zapisz',
     subject: 'Przedmiot', room: 'Sala · nauczyciel', start: 'Początek', end: 'Koniec', cancelled: 'Lekcja odwołana',
     removeLesson: 'Usuń lekcję {number}', subjectNumber: 'Przedmiot, lekcja {number}',
@@ -144,6 +146,31 @@ let DAY_SHORT = TEXT[language].daysShort;
 
 function t(key, values = {}) {
   return (TEXT[language][key] || key).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
+}
+
+function createSubjectIcon(subject) {
+  const normalized = String(subject).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const kind = /matem|math/.test(normalized) ? 'math'
+    : /hist/.test(normalized) ? 'history'
+      : /ang|english|jezyk|język|polski|polish/.test(normalized) ? 'language'
+        : /informat|system|technik|computer/.test(normalized) ? 'technology'
+          : /fizy|chem|biol|science/.test(normalized) ? 'science'
+            : /geograf|geog/.test(normalized) ? 'geography'
+              : /wf|wychowanie fizyczne|sport/.test(normalized) ? 'sport' : 'language';
+  const paths = {
+    math: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/>',
+    history: '<path d="M3 9h18M5 9v9m4-9v9m6-9v9m4-9v9M3 20h18M12 4 3 8h18z"/>',
+    language: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/>',
+    technology: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/>',
+    science: '<path d="M9 3h6m-5 0v6l-5.5 9.2A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.8L14 9V3M8 16h8"/>',
+    geography: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    sport: '<path d="m4 17 5-5 3 3 7-8M14 7h5v5"/>',
+  };
+  const icon = document.createElement('span');
+  icon.className = `lesson-subject-icon is-${kind}`;
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = `<svg viewBox="0 0 24 24" focusable="false">${paths[kind]}</svg>`;
+  return icon;
 }
 
 function makeDefaultSchedule() {
@@ -297,6 +324,11 @@ function applyLanguage() {
   elements.notificationButton.title = t('notificationTitle');
   document.querySelector('.notification-close').setAttribute('aria-label', t('close'));
   elements.dayTabs.setAttribute('aria-label', t('weekdayLabel'));
+  document.querySelectorAll('[data-rail-label]').forEach((button) => {
+    const label = t(`rail${button.dataset.railLabel[0].toUpperCase()}${button.dataset.railLabel.slice(1)}`);
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  });
   elements.languageOptions.forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
     const languageName = button.querySelector('[data-language-name]');
@@ -710,7 +742,7 @@ function renderLessons() {
     card.className = 'lesson-card';
     if (lesson.cancelled) row.setAttribute('aria-label', `${lesson.subject}, ${t('cancelled')}`);
     else if (activeIndex >= 0) row.dataset.activeLesson = String(activeIndex + 1);
-    card.append(name, room, number);
+    card.append(createSubjectIcon(lesson.subject), name, room, number);
     row.append(time, card);
     elements.lessonList.append(row);
   });
@@ -1023,6 +1055,14 @@ elements.removeBackgroundButton.addEventListener('click', clearCustomBackground)
 document.querySelector('#edit-button').addEventListener('click', openEditor);
 document.querySelector('#edit-button-secondary').addEventListener('click', openEditor);
 document.querySelector('#empty-edit-button').addEventListener('click', openEditor);
+document.querySelectorAll('[data-rail-action]').forEach((button) => button.addEventListener('click', () => {
+  const targets = { home: '#page-title', days: '#day-tabs', schedule: '#schedule-heading' };
+  if (button.dataset.railAction === 'settings') {
+    openEditor();
+    return;
+  }
+  document.querySelector(targets[button.dataset.railAction])?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
 document.querySelector('#add-lesson-button').addEventListener('click', () => {
   captureEditorRows();
   if (!Array.isArray(editorDraft[String(editorDay)])) editorDraft[String(editorDay)] = [];
