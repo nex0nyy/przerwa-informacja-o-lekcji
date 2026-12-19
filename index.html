@@ -125,6 +125,10 @@
         <p class="background-help" data-i18n="backgroundHelp">Statyczny obraz, do 6 MB. Animowane pliki nie są obsługiwane.</p>
         <label class="field-label" for="editor-day" data-i18n="weekdayLabel">Dzień tygodnia</label>
         <select id="editor-day" class="day-select"></select>
+        <div class="weekend-visibility" role="group" aria-label="Dni weekendowe">
+          <label><input id="show-saturday" type="checkbox" checked /> <span data-i18n="showSaturday">Pokaż sobotę</span></label>
+          <label><input id="show-sunday" type="checkbox" /> <span data-i18n="showSunday">Pokaż niedzielę</span></label>
+        </div>
         <div class="editor-list-heading"><span data-i18n="lessonsHeading">Lekcje</span><span data-i18n="timeHeading">Godziny · sala</span></div>
         <div class="editor-rows" id="editor-rows"></div>
         <button class="add-lesson-button" id="add-lesson-button" type="button"><span aria-hidden="true">＋</span> <span data-i18n="addLesson">Добавить урок</span></button>

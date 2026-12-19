@@ -1,4 +1,4 @@
-const CACHE_NAME = 'przerwa-shell-v15';
+const CACHE_NAME = 'przerwa-shell-v16';
 const APP_SHELL = ['./', './index.html', './styles.css', './custom.js', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

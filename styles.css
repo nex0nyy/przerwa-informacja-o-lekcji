@@ -38,7 +38,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 h1, h2, p { margin-top: 0; }
 h1 { margin-bottom: 0; font: 700 30px/1.2 var(--font-display); letter-spacing: 0; }
 .today-date { margin: 0 0 4px; color: #777a72; font-size: 13px; }
-.day-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; animation: rise-in 520ms 130ms cubic-bezier(.2,.8,.2,1) both; }
+.day-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; animation: rise-in 520ms 130ms cubic-bezier(.2,.8,.2,1) both; }
 .day-tab { min-height: 43px; padding: 0 12px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: #777a72; font-size: 12px; font-weight: 600; cursor: pointer; transition: color 140ms ease, background-color 140ms ease; }
 .day-tab:hover { background: #eae9e1; color: var(--ink); }
 .day-tab[aria-pressed="true"] { background: var(--ink); color: #fffefa; }
@@ -84,17 +84,22 @@ h1 { margin-bottom: 0; font: 700 30px/1.2 var(--font-display); letter-spacing: 0
 .empty-state p { margin: 12px auto 8px; color: #777a72; font-size: 12px; line-height: 1.5; }
 .empty-mark { display: inline-grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: var(--blue); font-size: 20px; }
 .app-footer { display: flex; justify-content: space-between; margin-top: 33px; padding: 15px 0 25px; border-top: 1px solid #e6e5dc; color: #92948c; font-size: 10px; animation: rise-in 520ms 360ms cubic-bezier(.2,.8,.2,1) both; }
-.editor-dialog { width: min(500px, calc(100% - 24px)); max-height: min(760px, calc(100dvh - 24px)); padding: 0; overflow: hidden; border: 1px solid #e7e6dd; border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px rgb(24 27 20 / 22%); }
+.editor-dialog { width: min(500px, calc(100% - 24px)); max-height: min(760px, calc(100vh - 24px)); max-height: min(760px, calc(100dvh - 24px)); flex-direction: column; padding: 0; overflow: hidden; border: 1px solid #e7e6dd; border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px rgb(24 27 20 / 22%); }
+.editor-dialog:not([open]) { display: none; }
+.editor-dialog[open] { display: flex; }
 .editor-dialog::backdrop { background: rgb(32 35 31 / 36%); backdrop-filter: blur(3px); }
 .dialog-header { display: flex; justify-content: space-between; align-items: center; padding: 22px 24px 17px; border-bottom: 1px solid var(--line); }
 .dialog-header .eyebrow { margin-bottom: 5px; }.dialog-header h2 { margin: 0; font: 700 21px/1.2 var(--font-display); }
 .close-button { width: 34px; height: 34px; }
-.editor-body { max-height: calc(100dvh - 220px); padding: 19px 24px 14px; overflow-y: auto; overscroll-behavior: contain; }
+.editor-body { min-height: 0; max-height: none; flex: 1 1 auto; padding: 19px 24px 14px; overflow-y: auto; overscroll-behavior: contain; }
 .field-label { display: block; margin-bottom: 7px; color: #777a72; font-size: 11px; font-weight: 700; }
 .language-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 0 0 17px; }
 .language-option { min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: #fffefa; color: #62655d; font-size: 11px; font-weight: 600; cursor: pointer; }
 .language-option[aria-pressed="true"] { border-color: #9eba30; background: #f3f8df; color: #394021; }
 .day-select { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: #fffefa; color: var(--ink); }
+.weekend-visibility { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 12px; }
+.weekend-visibility label { display: inline-flex; min-height: 36px; align-items: center; gap: 7px; color: #777a72; font-size: 11px; font-weight: 600; cursor: pointer; }
+.weekend-visibility input { width: 16px; height: 16px; margin: 0; accent-color: #8ca832; }
 .editor-list-heading { display: flex; justify-content: space-between; margin: 22px 0 8px; color: #85877e; font-size: 10px; font-weight: 700; }
 .editor-row { display: grid; grid-template-columns: minmax(58px, 1fr) 68px 68px minmax(50px, .85fr) 30px; align-items: center; gap: 7px; margin-bottom: 13px; }
 .editor-row input { width: 100%; min-width: 0; height: 38px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: #fffefa; color: var(--ink); font-size: 11px; }
@@ -110,9 +115,9 @@ h1 { margin-bottom: 0; font: 700 30px/1.2 var(--font-display); letter-spacing: 0
 .remove-lesson:hover { background: #fff0ec; color: #d56f57; }
 .add-lesson-button { display: flex; align-items: center; gap: 7px; padding: 8px 0; border: 0; background: none; color: #687e2d; font-size: 11px; font-weight: 700; cursor: pointer; }
 .add-lesson-button span { font-size: 16px; }
-.dialog-footer { display: flex; justify-content: space-between; align-items: center; padding: 15px 24px 20px; border-top: 1px solid var(--line); }
+.dialog-footer { display: flex; flex: 0 0 auto; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
 .reset-button { padding: 8px 0; border: 0; background: transparent; color: #85877e; font-size: 11px; cursor: pointer; }
-.save-button { min-width: 115px; padding: 11px 18px; border: 0; border-radius: 9px; background: var(--ink); color: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+.save-button { min-width: 115px; min-height: 44px; flex: 0 0 auto; padding: 11px 18px; border: 0; border-radius: 9px; background: var(--ink); color: white; font-size: 12px; font-weight: 700; cursor: pointer; }
 .save-button:hover { background: #42463d; }
 .dynamic-island { position: fixed; z-index: 10; top: max(12px, env(safe-area-inset-top)); left: 50%; display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 32px); padding: 9px 16px 9px 11px; border: 1px solid rgb(255 255 255 / 9%); border-radius: 24px; background: #20231f; color: #fffefa; box-shadow: 0 12px 36px rgb(20 22 18 / 24%); opacity: 0; visibility: hidden; transform: translate(-50%, calc(-100% - 24px)) scale(.92); transform-origin: 50% 0; pointer-events: none; transition: opacity 220ms ease, transform 380ms cubic-bezier(.2,1.35,.4,1), visibility 220ms, width 260ms ease; }
 .dynamic-island.is-idle { display: block; width: 66px; height: 22px; padding: 0; opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); }
@@ -156,7 +161,7 @@ h1 { margin-bottom: 0; font: 700 30px/1.2 var(--font-display); letter-spacing: 0
   .info-button { width: 34px; height: 34px; }
   .intro { padding-top: 27px; }
   h1 { font-size: 27px; }
-  .day-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+  .day-tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
   .day-tab { min-height: 41px; padding: 0 2px; font-size: 10px; }
   .timer-panel { min-height: 239px; padding: 19px 18px 16px; }
   .timer-content { align-items: flex-end; gap: 7px; }
@@ -230,15 +235,15 @@ html[data-theme="liquid"] .connection, html[data-theme="liquid"] .today-date, ht
 html[data-theme="liquid"] .icon-button, html[data-theme="liquid"] .day-tab { border: 1px solid rgb(255 255 255 / 82%); background: rgb(255 255 255 / 53%); color: #74748f; backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); }
 html[data-theme="liquid"] .day-tab[aria-pressed="true"] { background: linear-gradient(145deg, #8872ee, #a59aff); color: #fff; }
 html[data-theme="liquid"] .day-tab:hover { background: rgb(255 255 255 / 85%); color: #252044; }
-html[data-theme="liquid"] .timer-panel { border: 1px solid rgb(255 255 255 / 88%); background: linear-gradient(125deg, rgb(255 255 255 / 76%), rgb(240 233 255 / 70%) 48%, rgb(216 255 241 / 75%)); color: #20203a; box-shadow: 0 16px 38px rgb(75 70 130 / 12%), inset 0 1px 0 rgb(255 255 255 / 94%); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); }
+html[data-theme="liquid"] .timer-panel { border: 1px solid rgb(255 255 255 / 88%); background: linear-gradient(125deg, rgb(255 255 255 / 92%), rgb(240 233 255 / 88%) 48%, rgb(216 255 241 / 92%)); color: #20203a; box-shadow: 0 12px 28px rgb(75 70 130 / 10%), inset 0 1px 0 rgb(255 255 255 / 94%); }
 html[data-theme="liquid"] .live-label, html[data-theme="liquid"] .timer-copy h2, html[data-theme="liquid"] .completion-summary > span { color: #20203a; }
 html[data-theme="liquid"] .live-pulse { background: #52438e; }
 html[data-theme="liquid"] .lesson-counter, html[data-theme="liquid"] .timer-caption, html[data-theme="liquid"] .timer-meta, html[data-theme="liquid"] .timer-footer { color: #655d86; }
-html[data-theme="liquid"] .countdown { border: 1px solid rgb(255 255 255 / 96%); background: rgb(255 255 255 / 82%); color: #51447d; box-shadow: 0 8px 24px rgb(70 61 120 / 12%), inset 0 1px 0 white; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+html[data-theme="liquid"] .countdown { border: 1px solid rgb(255 255 255 / 96%); background: rgb(255 255 255 / 92%); color: #51447d; box-shadow: 0 6px 18px rgb(70 61 120 / 10%), inset 0 1px 0 white; }
 html[data-theme="liquid"] .progress-track { background: rgb(68 59 112 / 14%); }
 html[data-theme="liquid"] .progress-track span, html[data-theme="liquid"] .completion-segments span.is-complete { background: #6853bb; }
 html[data-theme="liquid"] .completion-segments span { background: rgb(68 59 112 / 14%); }
-html[data-theme="liquid"] .lesson-card { border: 1px solid rgb(255 255 255 / 92%); border-left: 1px solid rgb(255 255 255 / 92%); background: rgb(255 255 255 / 57%); box-shadow: 0 9px 28px rgb(67 75 125 / 9%), inset 0 1px 0 rgb(255 255 255 / 92%); backdrop-filter: blur(20px) saturate(145%); -webkit-backdrop-filter: blur(20px) saturate(145%); }
+html[data-theme="liquid"] .lesson-card { border: 1px solid rgb(255 255 255 / 92%); border-left: 1px solid rgb(255 255 255 / 92%); background: rgb(255 255 255 / 82%); box-shadow: 0 5px 16px rgb(67 75 125 / 7%), inset 0 1px 0 rgb(255 255 255 / 92%); }
 html[data-theme="liquid"] .lesson-accent-0 .lesson-card { background-color: rgb(219 229 255 / 68%); }
 html[data-theme="liquid"] .lesson-accent-1 .lesson-card { background-color: rgb(255 224 224 / 68%); }
 html[data-theme="liquid"] .lesson-accent-2 .lesson-card { background-color: rgb(224 232 255 / 68%); }
@@ -253,7 +258,7 @@ html[data-theme="liquid"] .more-lessons-button:hover, html[data-theme="liquid"] 
 html[data-theme="liquid"] .empty-state { border-color: rgb(255 255 255 / 86%); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 html[data-theme="liquid"] .text-button { border: 1px solid rgb(255 255 255 / 90%); background: rgb(255 255 255 / 56%); color: #554b82; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 html[data-theme="liquid"] .text-button:hover { background: rgb(255 255 255 / 82%); }
-html[data-theme="liquid"] .editor-dialog, html[data-theme="liquid"] .notification-dialog { border-color: rgb(255 255 255 / 88%); background: rgb(250 248 255 / 88%); color: #252044; box-shadow: 0 24px 80px rgb(78 67 130 / 20%); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+html[data-theme="liquid"] .editor-dialog, html[data-theme="liquid"] .notification-dialog { border-color: rgb(255 255 255 / 88%); background: rgb(250 248 255 / 97%); color: #252044; box-shadow: 0 24px 80px rgb(78 67 130 / 20%); }
 html[data-theme="liquid"] .dialog-header, html[data-theme="liquid"] .dialog-footer { border-color: rgb(215 208 235 / 80%); }
 html[data-theme="liquid"] .dialog-header h2, html[data-theme="liquid"] .notification-dialog-content h2 { color: #252044; }
 html[data-theme="liquid"] .dialog-header .eyebrow, html[data-theme="liquid"] .field-label, html[data-theme="liquid"] .editor-list-heading { color: #77718d; }
@@ -374,6 +379,21 @@ html[data-theme="pastel"] .theme-option[aria-pressed="true"] { border-color: #82
 
 @media (prefers-reduced-motion: reduce) {
   .particle-field { display: none; }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  html[data-theme="liquid"] .icon-button,
+  html[data-theme="liquid"] .day-tab,
+  html[data-theme="liquid"] .more-lessons-button,
+  html[data-theme="liquid"] .empty-state,
+  html[data-theme="liquid"] .text-button,
+  html[data-theme="liquid"] .dynamic-island {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-theme="liquid"] .icon-button,
+  html[data-theme="liquid"] .day-tab { background: rgb(255 255 255 / 88%); }
+  html[data-theme="liquid"] .dynamic-island { background: #262041; }
 }
 
 html[data-theme="custom"] {

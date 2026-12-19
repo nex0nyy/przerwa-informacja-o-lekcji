@@ -2,6 +2,7 @@ const STORAGE_KEY = 'przerwa-schedule';
 const LEGACY_STORAGE_KEYS = ['peremena-schedule-v2', 'peremena-schedule-v1'];
 const LANGUAGE_STORAGE_KEY = 'peremena-language-v2';
 const THEME_STORAGE_KEY = 'przerwa-theme-v1';
+const WEEKEND_VISIBILITY_KEY = 'przerwa-weekend-visibility-v1';
 const CUSTOM_COLOR_STORAGE_KEY = 'przerwa-custom-color-v1';
 const BACKGROUND_DB_NAME = 'przerwa-custom-background';
 const BACKGROUND_STORE_NAME = 'backgrounds';
@@ -15,6 +16,7 @@ const TEXT = {
     completionSummary: 'Пройдено {done} из {total}', moreLessons: 'Ещё {count} урока · до {end}', showLess: 'Свернуть',
     emptyDay: 'На этот день пока ничего не запланировано.', addLessons: 'Добавить уроки', tagline: 'Твоё расписание. Твой ритм.',
     settings: 'НАСТРОЙКА', editorTitle: 'Моё расписание', close: 'Закрыть', languageLabel: 'Язык', weekdayLabel: 'День недели',
+    showSaturday: 'Показывать субботу', showSunday: 'Показывать воскресенье',
     timeHeading: 'Время · кабинет', addLesson: 'Добавить урок', resetExample: 'Вернуть исходное расписание', save: 'Сохранить',
     subject: 'Предмет', room: 'Кабинет · преподаватель', start: 'Начало', end: 'Конец', cancelled: 'Урок отменён',
     removeLesson: 'Удалить урок {number}', subjectNumber: 'Предмет, урок {number}',
@@ -41,8 +43,8 @@ const TEXT = {
     customColorLabel: 'Свой RGB-цвет', backgroundLabel: 'Свой фон', backgroundHelp: 'Статичное изображение, до 6 МБ. Анимированные файлы не поддерживаются.',
     chooseBackground: 'Выбрать изображение', removeBackground: 'Убрать фон', backgroundInvalid: 'Выбери статичное изображение PNG, JPEG, WebP, AVIF или BMP до 6 МБ.',
     backgroundAnimated: 'Похоже, изображение анимированное. Выбери статичный файл.', backgroundSaved: 'Фон сохранён на устройстве', backgroundRemoved: 'Свой фон удалён', backgroundStorageError: 'Не удалось сохранить фон. Попробуй изображение меньшего размера.',
-    days: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
-    daysShort: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'],
+    days: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'],
+    daysShort: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'],
     sample: ['Математика', 'Русский язык', 'Информатика', 'История', 'Английский язык', 'Физкультура', 'Биология'],
   },
   pl: {
@@ -53,6 +55,7 @@ const TEXT = {
     completionSummary: 'Zrealizowano {done} z {total}', moreLessons: 'Jeszcze {count} lekcji · do {end}', showLess: 'Pokaż mniej',
     emptyDay: 'Na ten dzień nie zaplanowano jeszcze lekcji.', addLessons: 'Dodaj lekcje', tagline: '© 2026 nex0nyy copyright reserved',
     settings: 'USTAWIENIA', editorTitle: 'Mój plan lekcji', close: 'Zamknij', languageLabel: 'Język', weekdayLabel: 'Dzień tygodnia',
+    showSaturday: 'Pokaż sobotę', showSunday: 'Pokaż niedzielę',
     timeHeading: 'Godziny · sala', addLesson: 'Dodaj lekcję', resetExample: 'Przywróć plan początkowy', save: 'Zapisz',
     subject: 'Przedmiot', room: 'Sala · nauczyciel', start: 'Początek', end: 'Koniec', cancelled: 'Lekcja odwołana',
     removeLesson: 'Usuń lekcję {number}', subjectNumber: 'Przedmiot, lekcja {number}',
@@ -79,8 +82,8 @@ const TEXT = {
     customColorLabel: 'Własny kolor RGB', backgroundLabel: 'Własne tło', backgroundHelp: 'Statyczny obraz, do 6 MB. Animowane pliki nie są obsługiwane.',
     chooseBackground: 'Wybierz obraz', removeBackground: 'Usuń tło', backgroundInvalid: 'Wybierz statyczny obraz PNG, JPEG, WebP, AVIF lub BMP do 6 MB.',
     backgroundAnimated: 'Wygląda na to, że obraz jest animowany. Wybierz statyczny plik.', backgroundSaved: 'Tło zapisane na urządzeniu', backgroundRemoved: 'Własne tło usunięte', backgroundStorageError: 'Nie udało się zapisać tła. Wybierz mniejszy obraz.',
-    days: ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'],
-    daysShort: ['PON', 'WT', 'ŚR', 'CZW', 'PT', 'SOB'],
+    days: ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'],
+    daysShort: ['PON', 'WT', 'ŚR', 'CZW', 'PT', 'SOB', 'ND'],
     sample: ['Matematyka', 'Język polski', 'Informatyka', 'Historia', 'Język angielski', 'Wychowanie fizyczne', 'Biologia'],
   },
 };
@@ -122,9 +125,19 @@ function loadCustomColor() {
   }
 }
 
+function loadWeekendVisibility() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(WEEKEND_VISIBILITY_KEY));
+    return { saturday: saved?.saturday !== false, sunday: saved?.sunday === true };
+  } catch {
+    return { saturday: true, sunday: false };
+  }
+}
+
 let language = loadLanguage();
 let theme = loadTheme();
 let customColor = loadCustomColor();
+let weekendVisibility = loadWeekendVisibility();
 let customBackgroundUrl = '';
 let DAY_NAMES = TEXT[language].days;
 let DAY_SHORT = TEXT[language].daysShort;
@@ -164,8 +177,8 @@ function makeDefaultSchedule() {
       ['13:55', '14:40', 'Biologia', '217 · Chemerys Svitlana'],
     ],
     [
-      ['08:15', '09:00', 'Informatyka | grI', 'in2 · Prusisz Marcin'],
-      ['09:10', '09:55', 'Informatyka | grI', 'in2 · Prusisz Marcin'],
+      ['08:15', '09:00', 'Informatyka [g1]', 'in2 · Prusisz Marcin'],
+      ['09:10', '09:55', 'Informatyka [g1]', 'in2 · Prusisz Marcin'],
       ['10:05', '10:50', 'Chemia', '212 · Matusiak Eliza'],
       ['11:05', '11:50', 'Edukacja dla bezpieczeństwa', '202 · Błoch Marta'],
       ['12:00', '12:45', 'Matematyka', '205 · Jakubowska Joanna'],
@@ -245,6 +258,8 @@ const elements = {
   clockLabel: document.querySelector('#clock-label'),
   dialog: document.querySelector('#editor-dialog'),
   editorDay: document.querySelector('#editor-day'),
+  showSaturday: document.querySelector('#show-saturday'),
+  showSunday: document.querySelector('#show-sunday'),
   editorRows: document.querySelector('#editor-rows'),
   languageOptions: [...document.querySelectorAll('[data-language]')],
   themeOptions: [...document.querySelectorAll('[data-theme-option]')],
@@ -302,6 +317,8 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n-aria]').forEach((element) => {
     element.setAttribute('aria-label', t(element.dataset.i18nAria));
   });
+  elements.showSaturday.checked = weekendVisibility.saturday;
+  elements.showSunday.checked = weekendVisibility.sunday;
   if (elements.editorDay.options.length) renderEditorDayOptions();
   if (elements.editorRows.children.length) labelEditorRows();
   renderAll();
@@ -521,7 +538,12 @@ function renderDate() {
 
 function renderTabs() {
   elements.dayTabs.replaceChildren();
-  DAY_NAMES.forEach((day, index) => {
+  const visibleDays = [0, 1, 2, 3, 4];
+  if (weekendVisibility.saturday) visibleDays.push(5);
+  if (weekendVisibility.sunday) visibleDays.push(6);
+  elements.dayTabs.style.gridTemplateColumns = `repeat(${visibleDays.length}, minmax(0, 1fr))`;
+  visibleDays.forEach((index) => {
+    const day = DAY_NAMES[index];
     const button = document.createElement('button');
     button.className = 'day-tab';
     button.type = 'button';
@@ -952,7 +974,8 @@ function saveEditor() {
     return;
   }
   schedule = nextSchedule;
-  selectedDay = editorDay;
+  selectedDay = editorDay < 5 || (editorDay === 5 && weekendVisibility.saturday)
+    || (editorDay === 6 && weekendVisibility.sunday) ? editorDay : 4;
   elements.dialog.close();
   renderAll();
   showToast(t('saved'));
@@ -963,6 +986,20 @@ elements.editorDay.addEventListener('change', () => {
   editorDay = Number(elements.editorDay.value);
   renderEditorRows();
 });
+function updateWeekendVisibility() {
+  weekendVisibility = {
+    saturday: elements.showSaturday.checked,
+    sunday: elements.showSunday.checked,
+  };
+  try {
+    localStorage.setItem(WEEKEND_VISIBILITY_KEY, JSON.stringify(weekendVisibility));
+  } catch { /* The selected days still apply for this session. */ }
+  if ((selectedDay === 5 && !weekendVisibility.saturday)
+    || (selectedDay === 6 && !weekendVisibility.sunday)) selectedDay = 4;
+  renderAll();
+}
+elements.showSaturday.addEventListener('change', updateWeekendVisibility);
+elements.showSunday.addEventListener('change', updateWeekendVisibility);
 elements.languageOptions.forEach((button) => button.addEventListener('click', () => {
   language = button.dataset.language;
   try {
